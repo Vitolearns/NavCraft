@@ -16,7 +16,9 @@ Nav2 给小车定位，为每个站点规划路线，再控制小车沿路行驶
 
 ## 总体架构
 
-![NavCraft 总体架构。三种模式共用 Gazebo 底盘，每次只运行一种。](docs/images/architecture-overview.svg)
+<p align="center">
+  <img src="docs/images/architecture-overview.svg" alt="NavCraft 总体架构。三种模式共用 Gazebo 底盘，每次只运行一种。">
+</p>
 
 构建时根据仓库场景的碰撞几何生成静态地图。导航时，AMCL 结合地图和实时激光扫描给小车定位。二维 EKF 融合轮式里程计和 IMU 偏航角速度，发布 `/odom`。前向 RGB-D 相机的深度图转成扫描数据，和激光扫描一起更新 Nav2 的全局和局部代价地图。见 [数据链路](docs/architecture.md)。
 

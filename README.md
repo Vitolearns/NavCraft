@@ -16,7 +16,9 @@ Nav2 localizes the robot, plans a path to each stop, and follows it. NavCraft se
 
 ## Architecture
 
-![NavCraft architecture. One mode at a time controls the shared Gazebo robot.](docs/images/architecture-overview.en.svg)
+<p align="center">
+  <img src="docs/images/architecture-overview.en.svg" alt="NavCraft architecture. One mode at a time controls the shared Gazebo robot.">
+</p>
 
 The build generates the static map from the warehouse's collision geometry. During navigation, AMCL uses the map and live lidar scans to locate the robot. A planar EKF combines wheel odometry and IMU yaw rate to publish `/odom`. Both Nav2 costmaps use lidar scans and scans derived from the forward RGB-D camera to mark and clear obstacles. See the [data paths](docs/architecture.md).
 
