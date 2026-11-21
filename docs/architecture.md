@@ -197,7 +197,7 @@ Action 取消用 canceled 终态；通过服务取消时若外层 Action 尚未�
 
 ## 8. 图的维护
 
-README 只展示总体图；本页保留导航闭环、数据链和 TF 三张细节图。四张 SVG 的唯一可执行源为 [render_architecture.py](../scripts/render_architecture.py)，仅依赖 Python 标准库。中文字体回退见维护文档。修改配置、话题或职责时，同步修改图源与本页：
+中英文 README 各有一张总体图。本页的三张细节图分别说明导航闭环、传感器数据链和 TF。五张 SVG 都由 [render_architecture.py](../scripts/render_architecture.py) 生成，脚本只依赖 Python 标准库。中文字体回退见维护文档。修改配置、话题或职责时，同步更新图源与本页，然后重新生成并检查。
 
 ```bash
 python3 scripts/render_architecture.py

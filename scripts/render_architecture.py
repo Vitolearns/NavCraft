@@ -36,9 +36,9 @@ class Diagram:
                 f'font-weight="{700 if bold else 400}" fill="{color}" '
                 f'text-anchor="{anchor}">{escape(text)}</text>')
 
-    def group(self, x, y, w, h, title):
+    def group(self, x, y, w, h, title, fill='#f5f7f9'):
         self.groups.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" '
-                           'rx="14" fill="#f5f7f9" stroke="#d9dfe4" stroke-width="2"/>')
+                           f'rx="14" fill="{fill}" stroke="#d9dfe4" stroke-width="2"/>')
         self.labels.append(self.text(x+w/2, y+39, title, 25, True, '#3d5568'))
 
     def box(self, x, y, w, h, title, lines=(), small=False, optional=False):
@@ -91,13 +91,14 @@ class Diagram:
                           'stroke-linejoin="round" marker-end="url(#arrow)"'
                           + (' stroke-dasharray="9 7"' if dashed else '') + '/>')
 
-    def svg(self):
-        return '\n'.join([
+    def svg(self, *, description=None, footer=True):
+        description = description or f'{self.subtitle}。详细职责与源码见 docs/architecture.md。'
+        body = [
             '<?xml version="1.0" encoding="UTF-8"?>',
             f'<svg xmlns="http://www.w3.org/2000/svg" width="{self.w}" height="{self.h}" '
             f'viewBox="0 0 {self.w} {self.h}" role="img" aria-labelledby="title desc">',
             f'<title id="title">{escape(self.title)}</title>',
-            f'<desc id="desc">{escape(self.subtitle)}。详细职责与源码见 docs/architecture.md。</desc>',
+            f'<desc id="desc">{escape(description)}</desc>',
             '<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" '
             'orient="auto" markerUnits="userSpaceOnUse"><path d="M 1 1 L 8 5 L 1 9" '
             f'fill="none" stroke="{LINE}" stroke-width="1.7"/></marker></defs>',
@@ -106,8 +107,12 @@ class Diagram:
             self.text(self.w/2,55,self.title,34,True),
             self.text(self.w/2,96,self.subtitle,21,False,'#536c7f'),
             *self.groups,*self.edges,*self.nodes,*self.labels,
-            self.text(self.w/2,self.h-27,'实线：数据 / 控制流    ·    虚线：启动选择 / 可选关系    ·    依据当前 launch 与配置',18,False,'#64798b'),
-            '</g></svg>',''])
+        ]
+        if footer:
+            body.append(self.text(self.w/2,self.h-27,
+                                  '实线：数据 / 控制流    ·    虚线：启动选择 / 可选关系    ·    依据当前 launch 与配置',
+                                  18,False,'#64798b'))
+        return '\n'.join([*body, '</g></svg>', ''])
 
 
 def badge(label, value, color):
@@ -171,44 +176,86 @@ def warehouse_cover():
     return '\n'.join(svg)
 
 
-def overview():
-    # Keep the README overview readable; detailed sensor/TF graphs live in docs.
-    d=Diagram(1440,1170,'NavCraft · 总体架构',
-              '三种模式互斥运行，共用 Gazebo 仓库与差速机器人')
-    d.box(440,130,560,110,'统一入口 · demo.sh up',
-          ['navcraft_bringup · mode 三选一'])
-    for x,title in [(40,'navigation · 已有地图导航'),
-                    (510,'slam · 激光建图'),
-                    (980,'tracking · 独立路径跟踪')]:
-        d.group(x,310,420,535,title)
-    for x in [250,720,1190]:
-        d.edge([(720,240),(720,275),(x,275),(x,310)],True)
-    d.box(60,370,380,135,'航点任务 · AMCL · Nav2',
-          ['地图 + 激光 + 融合里程计','激光 / 深度避障，执行航点任务'])
-    d.box(530,370,380,135,'SLAM Toolbox / Cartographer',
-          ['/scan + odom / TF → /map','只建图，不产生运动速度'])
-    d.box(1000,370,380,135,'Pure Pursuit / Stanley',
-          ['/reference_path + /odom','跟随预设路径，无自主避障'])
-    d.box(530,555,380,100,'键盘遥控', ['/teleop_cmd_vel'])
-    d.box(60,700,380,125,'导航速度保护',
-          ['navcraft_safety','任务状态 · 超时 · 急停'])
-    for x in [530,1000]:
-        d.box(x,700,380,125,'仲裁与速度保护',
-              ['twist_mux → navcraft_teleop','输入超时 · 急停'])
-    d.edge([(250,505),(250,700)])
-    d.pill(250,590,'/nav2_cmd_vel + 状态',18)
-    d.edge([(720,655),(720,700)])
-    d.edge([(1190,505),(1190,700)])
-    d.pill(1190,590,'/tracking_cmd_vel',19)
-    # Separate arrows converge only below the mutually exclusive modes.
-    for x in [250,720,1190]:
-        d.edge([(x,825),(x,885),(720,885),(720,955)])
-    d.pill(720,887,'/cmd_vel · 唯一最终发布者',21)
-    d.box(240,955,960,125,'Gazebo 仓库 · 差速机器人',
-          ['/cmd_vel → ros_gz_bridge → DiffDrive',
-           '导航反馈：轮速 + IMU → /odom · 激光 + 深度 → 代价地图'])
-    d.note(720,1118,'建图与独立跟踪使用轮式里程计。Serial / UDP / mock / ros2_control 另行启动。',19)
-    return d.svg()
+def overview(*, english=False):
+    if english:
+        labels = {
+            'title': 'NavCraft architecture',
+            'subtitle': 'demo.sh up · choose one mode',
+            'navigation': 'navigation · Default',
+            'nav2': 'Plan and control',
+            'inputs': ('Navigation inputs', [
+                'Static map + lidar → AMCL',
+                'Lidar + depth → costmaps',
+                'Wheel odom + IMU → EKF',
+            ]),
+            'slam': 'slam · Mapping',
+            'mapping': 'Lidar + wheel odom → /map',
+            'keyboard': 'Keyboard control',
+            'tracking': 'tracking · Path tracking',
+            'tracking_inputs': 'Reference path + wheel odom',
+            'experimental_gate': 'Velocity gate for SLAM or tracking',
+            'robot': 'Gazebo differential-drive robot',
+            'publisher': 'One /cmd_vel publisher in the active mode',
+            'description': ('One mode at a time controls the Gazebo robot. In navigation, '
+                            'the mission executor sends goals to Nav2 and task state to the safety gate. '
+                            'The gate passes or stops Nav2 velocity commands. Mapping uses keyboard '
+                            'control, while tracking follows a preset path.'),
+        }
+    else:
+        labels = {
+            'title': 'NavCraft 总体架构',
+            'subtitle': 'demo.sh up 每次启动一种模式',
+            'navigation': 'navigation · 默认导航',
+            'nav2': '定位、规划与控制',
+            'inputs': ('导航输入', [
+                '静态地图 + 激光 → AMCL',
+                '激光 + 深度 → 代价地图',
+                '轮式里程计 + IMU → EKF',
+            ]),
+            'slam': 'slam · 激光建图',
+            'mapping': '激光 + 轮式里程计 → /map',
+            'keyboard': '键盘遥控',
+            'tracking': 'tracking · 独立路径跟踪',
+            'tracking_inputs': '预设路径 + 轮式里程计',
+            'experimental_gate': '供建图或跟踪使用的速度保护',
+            'robot': 'Gazebo 差速机器人',
+            'publisher': '只有当前模式的速度保护节点发布 /cmd_vel',
+            'description': ('每次只有一种模式控制 Gazebo 底盘。导航时，任务执行器向 Nav2 下发航点，'
+                            '并把任务状态交给速度保护节点，由后者决定是否放行 Nav2 的速度指令。'
+                            '建图由键盘驱动机器人，独立跟踪沿预设路径行驶。'),
+        }
+
+    d = Diagram(760, 1103, labels['title'], labels['subtitle'])
+    d.group(24, 120, 710, 392, labels['navigation'], fill='#f1f7fc')
+    d.box(48, 174, 280, 52, 'navcraft_mission')
+    d.box(48, 275, 280, 87, 'Nav2', [labels['nav2']])
+    d.box(374, 246, 312, 149, *labels['inputs'])
+    d.box(48, 441, 638, 52, 'navcraft_safety')
+    d.edge([(188, 226), (188, 275)])
+    d.note(284, 254, '/navigate_to_pose', 20)
+    d.edge([(374, 319), (328, 319)])
+    d.edge([(188, 362), (188, 441)])
+    d.note(280, 407, '/nav2_cmd_vel', 21)
+    d.edge([(328, 200), (710, 200), (710, 421), (602, 421), (602, 441)])
+    d.note(508, 190, '/execution_state', 21)
+
+    d.group(24, 535, 340, 264, labels['slam'])
+    d.group(394, 535, 340, 264, labels['tracking'])
+    d.box(44, 587, 300, 87, 'SLAM Toolbox / Cartographer', [labels['mapping']])
+    d.box(44, 693, 300, 52, labels['keyboard'])
+    d.box(414, 587, 300, 87, 'Pure Pursuit / Stanley', [labels['tracking_inputs']])
+    d.edge([(194, 745), (194, 822)])
+    d.pill(194, 773, '/teleop_cmd_vel', 19)
+    d.edge([(564, 674), (564, 822)])
+    d.pill(564, 746, '/tracking_cmd_vel', 19)
+    d.box(88, 822, 584, 87, 'twist_mux → navcraft_teleop', [labels['experimental_gate']])
+
+    # Draw both routes to the base. Only the selected mode publishes /cmd_vel.
+    d.edge([(686, 467), (749, 467), (749, 989), (698, 989)])
+    d.edge([(380, 909), (380, 963)])
+    d.box(62, 963, 636, 87, labels['robot'], ['/cmd_vel → ros_gz_bridge → DiffDrive'])
+    d.note(380, 1080, labels['publisher'], 21)
+    return d.svg(description=labels['description'], footer=False)
 
 
 def warehouse():
@@ -369,6 +416,7 @@ def outputs():
             'badge-license.svg': badge('license', 'PolyForm Noncommercial 1.0.0', '#64518d'),
             'warehouse-cover.svg':warehouse_cover(),
             'architecture-overview.svg':overview(),
+            'architecture-overview.en.svg':overview(english=True),
             'warehouse-navigation.svg':warehouse(),
             'sensor-dataflow.svg':sensor_dataflow(),
             'tf-ownership.svg':tf_ownership()}

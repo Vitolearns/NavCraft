@@ -12,17 +12,19 @@
 
 <p align="center"><a href="#构建项目">构建</a> &nbsp;·&nbsp; <a href="#三种运行模式">运行模式</a> &nbsp;·&nbsp; <a href="#总体架构">总体架构</a> &nbsp;·&nbsp; <a href="docs/validation.md">验收记录</a> &nbsp;·&nbsp; <a href="README.md">English</a></p>
 
-Nav2 提供定位、规划与导航控制；NavCraft 实现航点任务、暂停/恢复与取消、速度保护、独立 Pure Pursuit / Stanley 跟踪器，以及可复现的仿真检查。
+Nav2 给小车定位，为每个站点规划路线，再控制小车沿路行驶。NavCraft 按顺序下发航点，处理暂停、恢复和取消。任务暂停或速度指令超时时，NavCraft 的速度保护节点会向底盘发送零速指令。
 
 ## 总体架构
 
-![NavCraft 总体架构：三种互斥模式与共用仿真底盘](docs/images/architecture-overview.svg)
+![NavCraft 总体架构。三种模式共用 Gazebo 底盘，每次只运行一种。](docs/images/architecture-overview.svg)
 
-每种模式只有一个最终 `/cmd_vel` 发布者：导航使用 `navcraft_safety`，建图与跟踪使用 `twist_mux` 和 `navcraft_teleop`。默认导航用二维 EKF 融合轮速和 IMU 偏航角速度，输出 `/odom`。前向 RGB-D 相机的深度观测与激光共同更新 Nav2 的全局和局部代价地图。详细职责与数据链见 [架构文档](docs/architecture.md)。
+构建时根据仓库场景的碰撞几何生成静态地图。导航时，AMCL 结合地图和实时激光扫描给小车定位。二维 EKF 融合轮式里程计和 IMU 偏航角速度，发布 `/odom`。前向 RGB-D 相机的深度图转成扫描数据，和激光扫描一起更新 Nav2 的全局和局部代价地图。见 [数据链路](docs/architecture.md)。
+
+[仿真测试](docs/validation.md#默认导航传感器融合2026-11-12) 在车前放了一个 30 厘米高的箱子。激光从箱顶上方扫过，深度相机看到了箱子，两张代价地图都标记了障碍。移开箱子后，两张图都清除了标记。
 
 ## 构建项目
 
-使用原生或 WSL2 中的 **Ubuntu 24.04**，预先安装 **ROS 2 Jazzy、Gazebo Harmonic、rosdep、colcon 和 C++ 构建工具**。以下命令均在 Bash 中执行：
+在 **Ubuntu 24.04**（原生或 WSL2）中安装 **ROS 2 Jazzy、Gazebo Harmonic、rosdep、colcon 和 C++ 构建工具**。用 Bash 执行下面的命令。
 
 ```bash
 git clone https://github.com/Vitolearns/NavCraft.git navcraft
@@ -34,27 +36,27 @@ rosdep install --from-paths src --ignore-src -r -y --rosdistro jazzy
 bash scripts/build_ws.sh
 ```
 
-构建脚本会生成仓库地图并编译全部 13 个包，产物位于 `build-navcraft/`、`install-navcraft/` 和 `log-navcraft/`。已有源码时进入实际项目目录，无需重复克隆。
+脚本生成仓库地图并编译全部 13 个包。输出目录是 `build-navcraft/`、`install-navcraft/` 和 `log-navcraft/`。如果已经克隆了项目，进入现有项目根目录，跳过开头两条命令。
 
 ## 三种运行模式
 
 | 模式 | 用来做什么 | 主要组件 |
 |---|---|---|
 | `navigation`（默认） | 在已有地图中自主导航、避障和执行航点任务 | 轮速/IMU EKF + AMCL + Nav2 + 航点执行器 |
-| `slam` | 人工遥控探索场景，建立地图 | SLAM Toolbox 或 Cartographer + 键盘遥控 |
+| `slam` | 用键盘开小车，边走边建图 | SLAM Toolbox 或 Cartographer + 键盘遥控 |
 | `tracking` | 跟随预设路径，记录跟踪误差 | 独立 Pure Pursuit 或 Stanley |
 
-所有命令从项目根目录执行。**一次只启动一种模式**；切换前在启动终端按 Ctrl+C，并等待进程回收。默认 `ROS_DOMAIN_ID=73`，自定义时各终端必须一致。`demo.sh` 自动加载 ROS 环境并设置 `GZ_PARTITION`。
+在项目根目录执行命令。**一次只启动一种模式。** 切换前，在启动终端按 Ctrl+C，等进程退出。默认 `ROS_DOMAIN_ID=73`，自行设置时各终端要用同一个值。`demo.sh` 会加载 ROS 环境并设置 `GZ_PARTITION`。
 
 ### 1. 已有地图导航
 
-终端 1：启动 Gazebo 和 RViz。
+先在第一个终端启动 Gazebo 和 RViz。
 
 ```bash
 bash scripts/demo.sh up mode:=navigation gui:=true use_rviz:=true
 ```
 
-终端 2：提交仓库六站任务。
+启动后，在第二个终端提交仓库六站任务。
 
 ```bash
 bash scripts/demo.sh warehouse
@@ -72,13 +74,13 @@ bash scripts/demo.sh warehouse
 
 ### 2. 激光建图
 
-终端 1：启动建图。将 `slam_toolbox` 替换为 `cartographer` 可切换后端。
+在第一个终端启动建图。要用 Cartographer，把 `slam_toolbox` 换成 `cartographer`。
 
 ```bash
 bash scripts/demo.sh up mode:=slam slam_mode:=slam_toolbox gui:=true
 ```
 
-终端 2：加载环境并遥控机器人探索场景。
+在第二个终端加载环境，再启动键盘遥控。
 
 ```bash
 source /opt/ros/jazzy/setup.bash
@@ -88,29 +90,29 @@ export ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
 ros2 run navcraft_teleop keyboard_teleop_node --ros-args -p topic:=/teleop_cmd_vel
 ```
 
-W/S 调整前进速度，A/D 调整转向速度，X 或空格停车，Q 停车并退出。**松开按键不会自动停车。** 建图算法本身不驱动车辆，也不提供遥控避障。停车并退出键盘遥控后，保持 SLAM 运行，在同一终端保存地图：
+W/S 调整前进速度，A/D 调整转向速度，X 或空格停车，Q 停车并退出。**松开按键不会自动停车。** SLAM 负责更新地图，开车和绕障由你操作。退出键盘遥控后，保持 SLAM 运行，在同一终端保存地图。
 
 ```bash
 bash scripts/save_map.sh my_map artifacts/maps
 ```
 
-输出为 `my_map.yaml` 和 `my_map.pgm`，不会自动切换 Nav2 的地图。Cartographer 当前关闭 IMU 输入。
+脚本会写出 `my_map.yaml` 和 `my_map.pgm`。要在 Nav2 中使用新地图，需要另行指定。当前 Cartographer 配置关闭了 IMU 输入。
 
 ### 3. 独立路径跟踪
 
-启动 Pure Pursuit；将 `pure_pursuit` 替换为 `stanley` 可切换控制器。
+要运行 Stanley，把 `pure_pursuit` 换成 `stanley`。
 
 ```bash
 bash scripts/demo.sh up mode:=tracking controller:=pure_pursuit gui:=true
 ```
 
-机器人启动后跟随 `odom` 坐标系下的 [预设路径](src/navcraft_evaluation/paths/demo_path.txt)。该模式**没有全局规划或激光避障**。采样写入 `/tmp/navcraft_tracking.csv`，正常退出时生成 `/tmp/navcraft_tracking.json` 汇总；输出路径和自定义路径配置见 [参数与入口](docs/development.md#参数与入口)。
+小车沿 `odom` 坐标系下的 [预设路径](src/navcraft_evaluation/paths/demo_path.txt) 行驶。该模式**没有全局规划或激光避障**。评估节点把采样写到 `/tmp/navcraft_tracking.csv`，正常退出时把汇总写到 `/tmp/navcraft_tracking.json`。要替换预设路径或修改输出位置，见 [参数与入口](docs/development.md#参数与入口)。
 
-统一入口的 `use_rviz` 仅对导航生效。SLAM 与跟踪的急停服务是 `/enable_emergency_stop`；`demo.sh estop/release` 用于导航，详见 [模式与急停](docs/development.md#模式与急停)。
+`use_rviz` 只对导航生效。建图和跟踪用 `/enable_emergency_stop`，导航用 `demo.sh estop/release`。见 [模式与急停](docs/development.md#模式与急停)。
 
 ## 开发与文档
 
-`src/` 存放 ROS 包，`scripts/` 存放构建、演示与验收工具。构建后可运行：
+ROS 包在 `src/`，构建、演示和测试脚本在 `scripts/`。构建后可以运行文档检查和软件测试。
 
 ```bash
 python3 scripts/check_docs.py
@@ -121,10 +123,10 @@ bash scripts/test.sh
 |---|---|
 | [架构](docs/architecture.md) | 包职责、控制链、传感器与 TF |
 | [开发与运行](docs/development.md) | 仓库演示、参数、可选底盘与故障排查 |
-| [验收记录](docs/validation.md) | 仿真复现命令、带日期的结果、证据与覆盖范围 |
+| [验收记录](docs/validation.md) | 怎么复现、哪些测试通过、测了什么 |
 | [许可说明](docs/licensing.md) | 许可范围、商业授权与第三方通知 |
 
-验收范围为仿真与软件 mock，不代表实车性能、建图精度或控制器性能排名。项目聚焦单车导航，不包含车队调度、设施自动化或自动充电业务。
+验收覆盖仿真和软件 mock。实车性能、建图精度和控制器排名不在验收范围内。项目聚焦单车导航，不涉及车队调度、设施自动化或自动充电业务。
 
 ## 许可证
 

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="1103" viewBox="0 0 760 1103" role="img" aria-labelledby="title desc">
+<title id="title">NavCraft architecture</title>
+<desc id="desc">One mode at a time controls the Gazebo robot. In navigation, the mission executor sends goals to Nav2 and task state to the safety gate. The gate passes or stops Nav2 velocity commands. Mapping uses keyboard control, while tracking follows a preset path.</desc>
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M 1 1 L 8 5 L 1 9" fill="none" stroke="#91999f" stroke-width="1.7"/></marker></defs>
+<rect width="760" height="1103" fill="#fcfdff"/>
+<g font-family="Noto Sans CJK SC,Microsoft YaHei,Droid Sans Fallback,DejaVu Sans,sans-serif">
+<text x="380" y="55" font-size="34" font-weight="700" fill="#00569b" text-anchor="middle">NavCraft architecture</text>
+<text x="380" y="96" font-size="21" font-weight="400" fill="#536c7f" text-anchor="middle">demo.sh up · choose one mode</text>
+<rect x="24" y="120" width="710" height="392" rx="14" fill="#f1f7fc" stroke="#d9dfe4" stroke-width="2"/>
+<rect x="24" y="535" width="340" height="264" rx="14" fill="#f5f7f9" stroke="#d9dfe4" stroke-width="2"/>
+<rect x="394" y="535" width="340" height="264" rx="14" fill="#f5f7f9" stroke="#d9dfe4" stroke-width="2"/>
+<path d="M 188 226 L 188 275" fill="none" stroke="#91999f" stroke-width="2.1" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 374 319 L 328 319" fill="none" stroke="#91999f" stroke-width="2.1" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 188 362 L 188 441" fill="none" stroke="#91999f" stroke-width="2.1" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 328 200 L 697 200 Q 710 200 710 213 L 710 408 Q 710 421 697 421 L 612 421 Q 602 421 602 431 L 602 441" fill="none" stroke="#91999f" stroke-width="2.1" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 194 745 L 194 822" fill="none" stroke="#91999f" stroke-width="2.1" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 564 674 L 564 822" fill="none" stroke="#91999f" stroke-width="2.1" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 686 467 L 736 467 Q 749 467 749 480 L 749 976 Q 749 989 736 989 L 698 989" fill="none" stroke="#91999f" stroke-width="2.1" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 380 909 L 380 963" fill="none" stroke="#91999f" stroke-width="2.1" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="48" y="174" width="280" height="52" rx="25" fill="#e4f3ff" stroke="#cfdae3" stroke-width="2"/>
+<text x="188" y="208" font-size="25" font-weight="700" fill="#00569b" text-anchor="middle">navcraft_mission</text>
+<rect x="48" y="275" width="280" height="87" rx="25" fill="#e4f3ff" stroke="#cfdae3" stroke-width="2"/>
+<text x="188" y="308" font-size="25" font-weight="700" fill="#00569b" text-anchor="middle">Nav2</text>
+<text x="188" y="348" font-size="21" font-weight="400" fill="#00569b" text-anchor="middle">Plan and control</text>
+<rect x="374" y="246" width="312" height="149" rx="25" fill="#e4f3ff" stroke="#cfdae3" stroke-width="2"/>
+<text x="530" y="281" font-size="25" font-weight="700" fill="#00569b" text-anchor="middle">Navigation inputs</text>
+<text x="530" y="321" font-size="19.3103" font-weight="400" fill="#00569b" text-anchor="middle">Static map + lidar → AMCL</text>
+<text x="530" y="350" font-size="20.1149" font-weight="400" fill="#00569b" text-anchor="middle">Lidar + depth → costmaps</text>
+<text x="530" y="379" font-size="21" font-weight="400" fill="#00569b" text-anchor="middle">Wheel odom + IMU → EKF</text>
+<rect x="48" y="441" width="638" height="52" rx="25" fill="#e4f3ff" stroke="#cfdae3" stroke-width="2"/>
+<text x="367" y="475" font-size="25" font-weight="700" fill="#00569b" text-anchor="middle">navcraft_safety</text>
+<rect x="44" y="587" width="300" height="87" rx="25" fill="#e4f3ff" stroke="#cfdae3" stroke-width="2"/>
+<text x="194" y="620" font-size="17.1137" font-weight="700" fill="#00569b" text-anchor="middle">SLAM Toolbox / Cartographer</text>
+<text x="194" y="660" font-size="18.4828" font-weight="400" fill="#00569b" text-anchor="middle">Lidar + wheel odom → /map</text>
+<rect x="44" y="693" width="300" height="52" rx="25" fill="#e4f3ff" stroke="#cfdae3" stroke-width="2"/>
+<text x="194" y="727" font-size="25" font-weight="700" fill="#00569b" text-anchor="middle">Keyboard control</text>
+<rect x="414" y="587" width="300" height="87" rx="25" fill="#e4f3ff" stroke="#cfdae3" stroke-width="2"/>
+<text x="564" y="620" font-size="21.0031" font-weight="700" fill="#00569b" text-anchor="middle">Pure Pursuit / Stanley</text>
+<text x="564" y="660" font-size="17.1137" font-weight="400" fill="#00569b" text-anchor="middle">Reference path + wheel odom</text>
+<rect x="88" y="822" width="584" height="87" rx="25" fill="#e4f3ff" stroke="#cfdae3" stroke-width="2"/>
+<text x="380" y="855" font-size="25" font-weight="700" fill="#00569b" text-anchor="middle">twist_mux → navcraft_teleop</text>
+<text x="380" y="895" font-size="21" font-weight="400" fill="#00569b" text-anchor="middle">Velocity gate for SLAM or tracking</text>
+<rect x="62" y="963" width="636" height="87" rx="25" fill="#e4f3ff" stroke="#cfdae3" stroke-width="2"/>
+<text x="380" y="996" font-size="25" font-weight="700" fill="#00569b" text-anchor="middle">Gazebo differential-drive robot</text>
+<text x="380" y="1036" font-size="21" font-weight="400" fill="#00569b" text-anchor="middle">/cmd_vel → ros_gz_bridge → DiffDrive</text>
+<text x="379" y="159" font-size="25" font-weight="700" fill="#3d5568" text-anchor="middle">navigation · Default</text>
+<text x="284" y="254" font-size="20" font-weight="400" fill="#536c7f" text-anchor="middle">/navigate_to_pose</text>
+<text x="280" y="407" font-size="21" font-weight="400" fill="#536c7f" text-anchor="middle">/nav2_cmd_vel</text>
+<text x="508" y="190" font-size="21" font-weight="400" fill="#536c7f" text-anchor="middle">/execution_state</text>
+<text x="194" y="574" font-size="25" font-weight="700" fill="#3d5568" text-anchor="middle">slam · Mapping</text>
+<text x="564" y="574" font-size="25" font-weight="700" fill="#3d5568" text-anchor="middle">tracking · Path tracking</text>
+<rect x="94" y="750" width="200" height="38" rx="19" fill="#f6fbff" stroke="#cfdeeb" stroke-width="1.7"/>
+<text x="194" y="776" font-size="19" font-weight="700" fill="#00569b" text-anchor="middle">/teleop_cmd_vel</text>
+<rect x="453" y="723" width="222" height="38" rx="19" fill="#f6fbff" stroke="#cfdeeb" stroke-width="1.7"/>
+<text x="564" y="749" font-size="19" font-weight="700" fill="#00569b" text-anchor="middle">/tracking_cmd_vel</text>
+<text x="380" y="1080" font-size="21" font-weight="400" fill="#536c7f" text-anchor="middle">One /cmd_vel publisher in the active mode</text>
+</g></svg>

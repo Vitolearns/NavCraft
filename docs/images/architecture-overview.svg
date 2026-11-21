@@ -1,67 +1,58 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1170" viewBox="0 0 1440 1170" role="img" aria-labelledby="title desc">
-<title id="title">NavCraft · 总体架构</title>
-<desc id="desc">三种模式互斥运行，共用 Gazebo 仓库与差速机器人。详细职责与源码见 docs/architecture.md。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="1103" viewBox="0 0 760 1103" role="img" aria-labelledby="title desc">
+<title id="title">NavCraft 总体架构</title>
+<desc id="desc">每次只有一种模式控制 Gazebo 底盘。导航时，任务执行器向 Nav2 下发航点，并把任务状态交给速度保护节点，由后者决定是否放行 Nav2 的速度指令。建图由键盘驱动机器人，独立跟踪沿预设路径行驶。</desc>
 <defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M 1 1 L 8 5 L 1 9" fill="none" stroke="#91999f" stroke-width="1.7"/></marker></defs>
-<rect width="1440" height="1170" fill="#fcfdff"/>
+<rect width="760" height="1103" fill="#fcfdff"/>
 <g font-family="Noto Sans CJK SC,Microsoft YaHei,Droid Sans Fallback,DejaVu Sans,sans-serif">
-<text x="720" y="55" font-size="34" font-weight="700" fill="#00569b" text-anchor="middle">NavCraft · 总体架构</text>
-<text x="720" y="96" font-size="21" font-weight="400" fill="#536c7f" text-anchor="middle">三种模式互斥运行，共用 Gazebo 仓库与差速机器人</text>
-<rect x="40" y="310" width="420" height="535" rx="14" fill="#f5f7f9" stroke="#d9dfe4" stroke-width="2"/>
-<rect x="510" y="310" width="420" height="535" rx="14" fill="#f5f7f9" stroke="#d9dfe4" stroke-width="2"/>
-<rect x="980" y="310" width="420" height="535" rx="14" fill="#f5f7f9" stroke="#d9dfe4" stroke-width="2"/>
-<path d="M 720 240 L 720 262 Q 720 275 707 275 L 263 275 Q 250 275 250 288 L 250 310" fill="none" stroke="#91999f" stroke-width="2.1" stroke-linejoin="round" marker-end="url(#arrow)" stroke-dasharray="9 7"/>
-<path d="M 720 240 L 720 310" fill="none" stroke="#91999f" stroke-width="2.1" stroke-linejoin="round" marker-end="url(#arrow)" stroke-dasharray="9 7"/>
-<path d="M 720 240 L 720 262 Q 720 275 733 275 L 1177 275 Q 1190 275 1190 288 L 1190 310" fill="none" stroke="#91999f" stroke-width="2.1" stroke-linejoin="round" marker-end="url(#arrow)" stroke-dasharray="9 7"/>
-<path d="M 250 505 L 250 700" fill="none" stroke="#91999f" stroke-width="2.1" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<path d="M 720 655 L 720 700" fill="none" stroke="#91999f" stroke-width="2.1" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<path d="M 1190 505 L 1190 700" fill="none" stroke="#91999f" stroke-width="2.1" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<path d="M 250 825 L 250 872 Q 250 885 263 885 L 707 885 Q 720 885 720 898 L 720 955" fill="none" stroke="#91999f" stroke-width="2.1" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<path d="M 720 825 L 720 955" fill="none" stroke="#91999f" stroke-width="2.1" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<path d="M 1190 825 L 1190 872 Q 1190 885 1177 885 L 733 885 Q 720 885 720 898 L 720 955" fill="none" stroke="#91999f" stroke-width="2.1" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<rect x="440" y="130" width="560" height="110" rx="25" fill="#e4f3ff" stroke="#cfdae3" stroke-width="2"/>
-<text x="720" y="174.5" font-size="25" font-weight="700" fill="#00569b" text-anchor="middle">统一入口 · demo.sh up</text>
-<text x="720" y="214.5" font-size="21" font-weight="400" fill="#00569b" text-anchor="middle">navcraft_bringup · mode 三选一</text>
-<rect x="60" y="370" width="380" height="135" rx="25" fill="#e4f3ff" stroke="#cfdae3" stroke-width="2"/>
-<text x="250" y="412.5" font-size="25" font-weight="700" fill="#00569b" text-anchor="middle">航点任务 · AMCL · Nav2</text>
-<text x="250" y="452.5" font-size="21" font-weight="400" fill="#00569b" text-anchor="middle">地图 + 激光 + 融合里程计</text>
-<text x="250" y="481.5" font-size="21" font-weight="400" fill="#00569b" text-anchor="middle">激光 / 深度避障，执行航点任务</text>
-<rect x="530" y="370" width="380" height="135" rx="25" fill="#e4f3ff" stroke="#cfdae3" stroke-width="2"/>
-<text x="720" y="412.5" font-size="22.2222" font-weight="700" fill="#00569b" text-anchor="middle">SLAM Toolbox / Cartographer</text>
-<text x="720" y="452.5" font-size="21" font-weight="400" fill="#00569b" text-anchor="middle">/scan + odom / TF → /map</text>
-<text x="720" y="481.5" font-size="21" font-weight="400" fill="#00569b" text-anchor="middle">只建图，不产生运动速度</text>
-<rect x="1000" y="370" width="380" height="135" rx="25" fill="#e4f3ff" stroke="#cfdae3" stroke-width="2"/>
-<text x="1190" y="412.5" font-size="25" font-weight="700" fill="#00569b" text-anchor="middle">Pure Pursuit / Stanley</text>
-<text x="1190" y="452.5" font-size="21" font-weight="400" fill="#00569b" text-anchor="middle">/reference_path + /odom</text>
-<text x="1190" y="481.5" font-size="21" font-weight="400" fill="#00569b" text-anchor="middle">跟随预设路径，无自主避障</text>
-<rect x="530" y="555" width="380" height="100" rx="25" fill="#e4f3ff" stroke="#cfdae3" stroke-width="2"/>
-<text x="720" y="594.5" font-size="25" font-weight="700" fill="#00569b" text-anchor="middle">键盘遥控</text>
-<text x="720" y="634.5" font-size="21" font-weight="400" fill="#00569b" text-anchor="middle">/teleop_cmd_vel</text>
-<rect x="60" y="700" width="380" height="125" rx="25" fill="#e4f3ff" stroke="#cfdae3" stroke-width="2"/>
-<text x="250" y="737.5" font-size="25" font-weight="700" fill="#00569b" text-anchor="middle">导航速度保护</text>
-<text x="250" y="777.5" font-size="21" font-weight="400" fill="#00569b" text-anchor="middle">navcraft_safety</text>
-<text x="250" y="806.5" font-size="21" font-weight="400" fill="#00569b" text-anchor="middle">任务状态 · 超时 · 急停</text>
-<rect x="530" y="700" width="380" height="125" rx="25" fill="#e4f3ff" stroke="#cfdae3" stroke-width="2"/>
-<text x="720" y="737.5" font-size="25" font-weight="700" fill="#00569b" text-anchor="middle">仲裁与速度保护</text>
-<text x="720" y="777.5" font-size="21" font-weight="400" fill="#00569b" text-anchor="middle">twist_mux → navcraft_teleop</text>
-<text x="720" y="806.5" font-size="21" font-weight="400" fill="#00569b" text-anchor="middle">输入超时 · 急停</text>
-<rect x="1000" y="700" width="380" height="125" rx="25" fill="#e4f3ff" stroke="#cfdae3" stroke-width="2"/>
-<text x="1190" y="737.5" font-size="25" font-weight="700" fill="#00569b" text-anchor="middle">仲裁与速度保护</text>
-<text x="1190" y="777.5" font-size="21" font-weight="400" fill="#00569b" text-anchor="middle">twist_mux → navcraft_teleop</text>
-<text x="1190" y="806.5" font-size="21" font-weight="400" fill="#00569b" text-anchor="middle">输入超时 · 急停</text>
-<rect x="240" y="955" width="960" height="125" rx="25" fill="#e4f3ff" stroke="#cfdae3" stroke-width="2"/>
-<text x="720" y="992.5" font-size="25" font-weight="700" fill="#00569b" text-anchor="middle">Gazebo 仓库 · 差速机器人</text>
-<text x="720" y="1032.5" font-size="21" font-weight="400" fill="#00569b" text-anchor="middle">/cmd_vel → ros_gz_bridge → DiffDrive</text>
-<text x="720" y="1061.5" font-size="21" font-weight="400" fill="#00569b" text-anchor="middle">导航反馈：轮速 + IMU → /odom · 激光 + 深度 → 代价地图</text>
-<text x="250" y="349" font-size="25" font-weight="700" fill="#3d5568" text-anchor="middle">navigation · 已有地图导航</text>
-<text x="720" y="349" font-size="25" font-weight="700" fill="#3d5568" text-anchor="middle">slam · 激光建图</text>
-<text x="1190" y="349" font-size="25" font-weight="700" fill="#3d5568" text-anchor="middle">tracking · 独立路径跟踪</text>
-<rect x="131" y="567" width="238" height="38" rx="19" fill="#f6fbff" stroke="#cfdeeb" stroke-width="1.7"/>
-<text x="250" y="593" font-size="18" font-weight="700" fill="#00569b" text-anchor="middle">/nav2_cmd_vel + 状态</text>
-<rect x="1079" y="567" width="222" height="38" rx="19" fill="#f6fbff" stroke="#cfdeeb" stroke-width="1.7"/>
-<text x="1190" y="593" font-size="19" font-weight="700" fill="#00569b" text-anchor="middle">/tracking_cmd_vel</text>
-<rect x="562.5" y="864" width="315" height="38" rx="19" fill="#f6fbff" stroke="#cfdeeb" stroke-width="1.7"/>
-<text x="720" y="890" font-size="21" font-weight="700" fill="#00569b" text-anchor="middle">/cmd_vel · 唯一最终发布者</text>
-<text x="720" y="1118" font-size="19" font-weight="400" fill="#536c7f" text-anchor="middle">建图与独立跟踪使用轮式里程计。Serial / UDP / mock / ros2_control 另行启动。</text>
-<text x="720" y="1143" font-size="18" font-weight="400" fill="#64798b" text-anchor="middle">实线：数据 / 控制流    ·    虚线：启动选择 / 可选关系    ·    依据当前 launch 与配置</text>
+<text x="380" y="55" font-size="34" font-weight="700" fill="#00569b" text-anchor="middle">NavCraft 总体架构</text>
+<text x="380" y="96" font-size="21" font-weight="400" fill="#536c7f" text-anchor="middle">demo.sh up 每次启动一种模式</text>
+<rect x="24" y="120" width="710" height="392" rx="14" fill="#f1f7fc" stroke="#d9dfe4" stroke-width="2"/>
+<rect x="24" y="535" width="340" height="264" rx="14" fill="#f5f7f9" stroke="#d9dfe4" stroke-width="2"/>
+<rect x="394" y="535" width="340" height="264" rx="14" fill="#f5f7f9" stroke="#d9dfe4" stroke-width="2"/>
+<path d="M 188 226 L 188 275" fill="none" stroke="#91999f" stroke-width="2.1" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 374 319 L 328 319" fill="none" stroke="#91999f" stroke-width="2.1" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 188 362 L 188 441" fill="none" stroke="#91999f" stroke-width="2.1" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 328 200 L 697 200 Q 710 200 710 213 L 710 408 Q 710 421 697 421 L 612 421 Q 602 421 602 431 L 602 441" fill="none" stroke="#91999f" stroke-width="2.1" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 194 745 L 194 822" fill="none" stroke="#91999f" stroke-width="2.1" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 564 674 L 564 822" fill="none" stroke="#91999f" stroke-width="2.1" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 686 467 L 736 467 Q 749 467 749 480 L 749 976 Q 749 989 736 989 L 698 989" fill="none" stroke="#91999f" stroke-width="2.1" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 380 909 L 380 963" fill="none" stroke="#91999f" stroke-width="2.1" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="48" y="174" width="280" height="52" rx="25" fill="#e4f3ff" stroke="#cfdae3" stroke-width="2"/>
+<text x="188" y="208" font-size="25" font-weight="700" fill="#00569b" text-anchor="middle">navcraft_mission</text>
+<rect x="48" y="275" width="280" height="87" rx="25" fill="#e4f3ff" stroke="#cfdae3" stroke-width="2"/>
+<text x="188" y="308" font-size="25" font-weight="700" fill="#00569b" text-anchor="middle">Nav2</text>
+<text x="188" y="348" font-size="21" font-weight="400" fill="#00569b" text-anchor="middle">定位、规划与控制</text>
+<rect x="374" y="246" width="312" height="149" rx="25" fill="#e4f3ff" stroke="#cfdae3" stroke-width="2"/>
+<text x="530" y="281" font-size="25" font-weight="700" fill="#00569b" text-anchor="middle">导航输入</text>
+<text x="530" y="321" font-size="21" font-weight="400" fill="#00569b" text-anchor="middle">静态地图 + 激光 → AMCL</text>
+<text x="530" y="350" font-size="21" font-weight="400" fill="#00569b" text-anchor="middle">激光 + 深度 → 代价地图</text>
+<text x="530" y="379" font-size="21" font-weight="400" fill="#00569b" text-anchor="middle">轮式里程计 + IMU → EKF</text>
+<rect x="48" y="441" width="638" height="52" rx="25" fill="#e4f3ff" stroke="#cfdae3" stroke-width="2"/>
+<text x="367" y="475" font-size="25" font-weight="700" fill="#00569b" text-anchor="middle">navcraft_safety</text>
+<rect x="44" y="587" width="300" height="87" rx="25" fill="#e4f3ff" stroke="#cfdae3" stroke-width="2"/>
+<text x="194" y="620" font-size="17.1137" font-weight="700" fill="#00569b" text-anchor="middle">SLAM Toolbox / Cartographer</text>
+<text x="194" y="660" font-size="20.9375" font-weight="400" fill="#00569b" text-anchor="middle">激光 + 轮式里程计 → /map</text>
+<rect x="44" y="693" width="300" height="52" rx="25" fill="#e4f3ff" stroke="#cfdae3" stroke-width="2"/>
+<text x="194" y="727" font-size="25" font-weight="700" fill="#00569b" text-anchor="middle">键盘遥控</text>
+<rect x="414" y="587" width="300" height="87" rx="25" fill="#e4f3ff" stroke="#cfdae3" stroke-width="2"/>
+<text x="564" y="620" font-size="21.0031" font-weight="700" fill="#00569b" text-anchor="middle">Pure Pursuit / Stanley</text>
+<text x="564" y="660" font-size="21" font-weight="400" fill="#00569b" text-anchor="middle">预设路径 + 轮式里程计</text>
+<rect x="88" y="822" width="584" height="87" rx="25" fill="#e4f3ff" stroke="#cfdae3" stroke-width="2"/>
+<text x="380" y="855" font-size="25" font-weight="700" fill="#00569b" text-anchor="middle">twist_mux → navcraft_teleop</text>
+<text x="380" y="895" font-size="21" font-weight="400" fill="#00569b" text-anchor="middle">供建图或跟踪使用的速度保护</text>
+<rect x="62" y="963" width="636" height="87" rx="25" fill="#e4f3ff" stroke="#cfdae3" stroke-width="2"/>
+<text x="380" y="996" font-size="25" font-weight="700" fill="#00569b" text-anchor="middle">Gazebo 差速机器人</text>
+<text x="380" y="1036" font-size="21" font-weight="400" fill="#00569b" text-anchor="middle">/cmd_vel → ros_gz_bridge → DiffDrive</text>
+<text x="379" y="159" font-size="25" font-weight="700" fill="#3d5568" text-anchor="middle">navigation · 默认导航</text>
+<text x="284" y="254" font-size="20" font-weight="400" fill="#536c7f" text-anchor="middle">/navigate_to_pose</text>
+<text x="280" y="407" font-size="21" font-weight="400" fill="#536c7f" text-anchor="middle">/nav2_cmd_vel</text>
+<text x="508" y="190" font-size="21" font-weight="400" fill="#536c7f" text-anchor="middle">/execution_state</text>
+<text x="194" y="574" font-size="25" font-weight="700" fill="#3d5568" text-anchor="middle">slam · 激光建图</text>
+<text x="564" y="574" font-size="25" font-weight="700" fill="#3d5568" text-anchor="middle">tracking · 独立路径跟踪</text>
+<rect x="94" y="750" width="200" height="38" rx="19" fill="#f6fbff" stroke="#cfdeeb" stroke-width="1.7"/>
+<text x="194" y="776" font-size="19" font-weight="700" fill="#00569b" text-anchor="middle">/teleop_cmd_vel</text>
+<rect x="453" y="723" width="222" height="38" rx="19" fill="#f6fbff" stroke="#cfdeeb" stroke-width="1.7"/>
+<text x="564" y="749" font-size="19" font-weight="700" fill="#00569b" text-anchor="middle">/tracking_cmd_vel</text>
+<text x="380" y="1080" font-size="21" font-weight="400" fill="#536c7f" text-anchor="middle">只有当前模式的速度保护节点发布 /cmd_vel</text>
 </g></svg>
