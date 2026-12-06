@@ -1,32 +1,91 @@
-<h1 align="center"><img src="docs/images/warehouse-cover.svg" alt="NavCraft — warehouse map and six mission stops" width="100%"></h1>
-
-<p align="center"><strong>Run a six-stop warehouse mission, map the aisles by hand, or compare two path-tracking controllers in Gazebo.</strong></p>
-
 <p align="center">
-  <a href="https://docs.ros.org/en/jazzy/"><img alt="ROS 2 Jazzy" src="docs/images/badge-ros.svg"></a>
-  <a href="https://gazebosim.org/docs/harmonic/"><img alt="Gazebo Harmonic" src="docs/images/badge-gazebo.svg"></a>
-  <a href="https://releases.ubuntu.com/24.04/"><img alt="Ubuntu 24.04" src="docs/images/badge-ubuntu.svg"></a>
-  <a href="https://github.com/Vitolearns/NavCraft/tags"><img alt="NavCraft version" src="docs/images/badge-version.svg"></a>
-  <a href="LICENSE"><img alt="PolyForm Noncommercial 1.0.0" src="docs/images/badge-license.svg"></a>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-dark.svg">
+    <img alt="NavCraft" src="docs/images/logo-light.svg" width="320">
+  </picture>
 </p>
 
-<p align="center"><a href="#build">Build</a> &nbsp;·&nbsp; <a href="#run">Run a mode</a> &nbsp;·&nbsp; <a href="#architecture">Architecture</a> &nbsp;·&nbsp; <a href="docs/validation.md">Validation</a> &nbsp;·&nbsp; <a href="README.zh-CN.md">简体中文</a></p>
+<h3 align="center">
+Six-package ROS 2 Jazzy autonomy stack and fail-closed safety gate for warehouse AMRs
+</h3>
 
-Nav2 localizes the robot, plans a path to each stop, and follows it. NavCraft sends the goals in order and handles pause, resume, and cancel. When the mission is paused or velocity commands go stale, NavCraft's safety gate commands zero velocity.
+<p align="center">
+  <a href="#architecture">Architecture</a> |
+  <a href="#validation">Validation</a> |
+  <a href="#getting-started">Getting Started</a> |
+  <a href="docs/validation.md">Validation Report</a> |
+  <a href="README.zh-CN.md">简体中文</a>
+</p>
+
+<p align="center">
+  <img src="docs/images/warehouse_mission_replay.gif" alt="Gazebo Harmonic 6-stop warehouse mission and online dynamic obstacle replanning" width="100%">
+</p>
+
+<p align="center">
+  <i>Recorded Gazebo Harmonic 6-stop warehouse mission with online dynamic obstacle injection and replanning (27.19 m travel, 0.675 m min obstacle clearance, 0.202 m max endpoint error).</i>
+</p>
+
+## About
+
+NavCraft is a single-robot autonomous mobile robot (AMR) navigation stack for **ROS 2 Jazzy** and **Gazebo Harmonic**. It pairs Nav2 planning and multi-sensor fusion with a deterministic mission state machine and a unified fail-closed velocity safety gate across navigation, manual SLAM mapping, and standalone path-tracking modes.
+
+What it includes:
+
+- **Six-package acyclic architecture**: strictly layered dependency chain (`navcraft_interfaces` → `navcraft_platform` → `navcraft_control` → `navcraft_autonomy` → `navcraft_mission` → `navcraft_bringup`) sharing one Gazebo warehouse robot, one static map generated from collision geometry, and one launch entry point.
+- **Unified fail-closed safety gate (`navcraft_control`)**: sole final `/cmd_vel` publisher in every mode; enforces a `steady_clock` staleness watchdog, unified `/emergency_stop` latch, and `fault_supervisor_node` monitoring to clamp chassis velocity to zero on pause, timeout, or fault.
+- **Multi-sensor localization & obstacle fusion**: wheel/IMU planar EKF publishes `/odom`, AMCL localizes against the static warehouse map, and both Nav2 costmaps fuse 2D lidar with forward RGB-D depth-derived scans to mark and clear low obstacles below the lidar plane.
+- **Mission execution, SLAM & path tracking**: sequential waypoint Action runner (`pause` / `resume` / `cancel`), SLAM Toolbox or Cartographer keyboard mapping, and standalone Pure Pursuit / Stanley controllers with CSV/JSON tracking error telemetry.
 
 ## Architecture
 
 <p align="center">
-  <img src="docs/images/architecture-overview.en.svg" alt="NavCraft architecture. One mode at a time controls the shared Gazebo robot.">
+  <img src="docs/images/architecture-overview.en.svg" alt="NavCraft 6-package architecture and unified safety gate" width="100%">
 </p>
 
-The build generates the static map from the warehouse's collision geometry. During navigation, AMCL uses the map and live lidar scans to locate the robot. A planar EKF combines wheel odometry and IMU yaw rate to publish `/odom`. Both Nav2 costmaps use lidar scans and scans derived from the forward RGB-D camera to mark and clear obstacles. See the [data paths](docs/architecture.md).
+The build generates the static occupancy map directly from the warehouse SDF collision geometry. In `navigation` mode, Nav2 plans and tracks paths while `navcraft_mission` manages waypoint sequencing and execution state; all velocity outputs pass through `navcraft_control/cmd_vel_safety_gate_node` before reaching the chassis. See [docs/architecture.md](docs/architecture.md) for package responsibilities, control chains, sensors, and TF layout.
 
-In a [simulation test](docs/validation.md#默认导航传感器融合2026-11-12), the lidar scanned above a 30 cm-tall box. The depth camera detected it, and both costmaps marked the obstacle. Both cleared it after the box was removed.
+## Validation
 
-## Build
+Verified on **Ubuntu 24.04**, **ROS 2 Jazzy**, and **Gazebo Harmonic** in isolated ROS domains. See [docs/validation.md](docs/validation.md) for the complete regression history and reproduction commands.
 
-Use **Ubuntu 24.04**, natively or in WSL2, with **ROS 2 Jazzy, Gazebo Harmonic, rosdep, colcon, and C++ build tools** installed. Run all commands in Bash:
+<p align="center">
+  <img src="docs/images/benchmark_overview.png" alt="NavCraft 6-stop accuracy and multi-mode regression summary" width="100%">
+</p>
+
+| Suite | Checks | Key Recorded Result | Entry Point |
+|---|---:|---|---|
+| Workspace build | 6 / 6 pkgs | Clean 6-package Jazzy build + static map generation | `bash scripts/build_ws.sh` |
+| Unit & fault injection | 156 / 156 | 119 colcon tests + 37 Action & safety-gate fault checks, 0 skipped | `bash scripts/test.sh` |
+| Gazebo RGB-D + Nav2 | 21 / 21 | 30 cm low-box mark/clear in global & local costmaps; pause/resume/cancel | `python3 scripts/test_simulation.py` |
+| **Gazebo 6-stop warehouse** | **26 / 26** | **27.193 m travel, 0.202 m max world error, 0.675 m min obstacle clearance** | `python3 scripts/test_warehouse.py` |
+| Multi-mode & lifecycle | 49 / 49 | Lifecycle (11), SLAM Toolbox (199×199 grid), Pure Pursuit/Stanley, `ros2_control`, UDP, mock chassis | `scripts/test_lifecycle.py`, `scripts/test_modes.py` |
+
+Six-stop Gazebo warehouse endpoint accuracy (`artifacts/navcraft-warehouse/result.json`, acceptance threshold `0.350 m`):
+
+| Stop | Target `(x, y)` | World Error | Map (AMCL) Error | Status |
+|---|---|---:|---:|---|
+| `receiving` (with dynamic obstacle) | `(-3.2, 0.4)` | 0.195 m | 0.190 m | PASS |
+| `storage_b` | `(-2.0, 3.0)` | 0.154 m | 0.205 m | PASS |
+| `storage_a` | `(1.5, 2.6)` | 0.184 m | 0.196 m | PASS |
+| `packing` | `(3.2, -2.0)` | 0.182 m | 0.190 m | PASS |
+| `dock_approach` | `(-3.2, -3.2)` | 0.202 m | 0.177 m | PASS |
+| `home` | `(0.0, 0.0)` | 0.170 m | 0.185 m | PASS |
+
+In the closed-loop Gazebo interruption test below, Nav2 continues publishing non-zero requests on `/nav2_cmd_vel`, while `navcraft_control` immediately clamps `/cmd_vel` to `0.00 m/s` on both mission pause and `/emergency_stop` latch activation.
+
+<p align="center">
+  <img src="docs/images/safety_gate_replay.gif" alt="Gazebo closed-loop interruption test showing navcraft_control safety gate clamping velocity to zero" width="100%">
+</p>
+
+<p align="center">
+  <i>Closed-loop Gazebo interruption test: navcraft_control clamps /cmd_vel to 0.00 m/s during PAUSED and unified /emergency_stop states while Nav2 keeps requesting motion.</i>
+</p>
+
+## Getting Started
+
+### Build
+
+Requires **Ubuntu 24.04** (native or WSL2) with **ROS 2 Jazzy**, **Gazebo Harmonic**, `rosdep`, `colcon`, and C++ build tools:
 
 ```bash
 git clone https://github.com/Vitolearns/NavCraft.git navcraft
@@ -38,51 +97,26 @@ rosdep install --from-paths src --ignore-src -r -y --rosdistro jazzy
 bash scripts/build_ws.sh
 ```
 
-The script generates the warehouse map and builds all 6 packages. It writes to `build-navcraft/`, `install-navcraft/`, and `log-navcraft/`. If you already have a checkout, start in its root and skip the first two commands.
+### Run a Mode
 
-## Run
+Start **one mode at a time** from the repository root (`Ctrl+C` and wait for processes to exit before switching). Default `ROS_DOMAIN_ID=73`.
 
-| Mode | Use it for | Main components |
+| Mode | Purpose | Launch Command |
 |---|---|---|
-| `navigation` (default) | Navigate an existing map, avoid obstacles, and execute waypoint missions | Wheel/IMU EKF + AMCL + Nav2 + mission executor |
-| `slam` | Drive the robot manually to build a map | SLAM Toolbox or Cartographer + keyboard control |
-| `tracking` | Follow a predefined path and record tracking errors | Standalone Pure Pursuit or Stanley |
+| `navigation` (default) | Autonomous navigation, dynamic obstacle avoidance, waypoint missions | `bash scripts/demo.sh up mode:=navigation gui:=true use_rviz:=true` |
+| `slam` | Manual teleop mapping (`slam_toolbox` or `cartographer`) | `bash scripts/demo.sh up mode:=slam slam_mode:=slam_toolbox gui:=true` |
+| `tracking` | Standalone path tracking (`pure_pursuit` or `stanley`) | `bash scripts/demo.sh up mode:=tracking controller:=pure_pursuit gui:=true` |
 
-Run commands from the project root. **Start one mode at a time.** Before switching, press Ctrl+C in the launch terminal and wait for the processes to exit. The default ROS domain is `73`. If you set `ROS_DOMAIN_ID` yourself, use the same value in every terminal. `demo.sh` loads the ROS environment and sets `GZ_PARTITION`.
-
-### 1. Navigation
-
-Start Gazebo and RViz in the first terminal.
-
-```bash
-bash scripts/demo.sh up mode:=navigation gui:=true use_rviz:=true
-```
-
-Once they are running, submit the six-stop mission in a second terminal.
+Submit and control a six-stop warehouse mission in a second terminal (`bash scripts/demo.sh run` for a shorter 2-stop run):
 
 ```bash
 bash scripts/demo.sh warehouse
+bash scripts/demo.sh status    # watch mission state (Ctrl+C to stop)
+bash scripts/demo.sh pause     # / resume / cancel
+bash scripts/demo.sh estop     # unified /emergency_stop (/ release)
 ```
 
-**Starting the system does not submit a mission.** The route visits receiving, storage B, storage A, packing, dock approach, and home. Use `bash scripts/demo.sh run` for a shorter two-waypoint run.
-
-| During a mission | Command |
-|---|---|
-| Pause / resume | `bash scripts/demo.sh pause` / `bash scripts/demo.sh resume` |
-| Cancel | `bash scripts/demo.sh cancel` |
-| Watch state | `bash scripts/demo.sh status` (Ctrl+C to stop watching) |
-
-For headless operation, set `gui:=false use_rviz:=false`. Route coordinates, obstacle insertion, and emergency-stop commands are in the [operating guide](docs/development.md#仓库导航与障碍演示).
-
-### 2. SLAM
-
-Start SLAM in the first terminal. To use Cartographer, replace `slam_toolbox` with `cartographer`.
-
-```bash
-bash scripts/demo.sh up mode:=slam slam_mode:=slam_toolbox gui:=true
-```
-
-Load the environment and start keyboard control in a second terminal.
+For SLAM teleop (`W`/`S` linear, `A`/`D` angular, `X`/`Space` stop, `Q` exit) and saving the built map:
 
 ```bash
 source /opt/ros/jazzy/setup.bash
@@ -90,46 +124,31 @@ source install-navcraft/local_setup.bash
 export ROS_DOMAIN_ID=73
 export ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
 ros2 run navcraft_control keyboard_teleop_node --ros-args -p topic:=/teleop_cmd_vel
-```
-
-Use W and S to change forward speed, A and D to change turning speed, and X or Space to stop. Press Q to stop and exit. **Releasing a key does not stop the robot.** You drive the robot and steer around obstacles while SLAM builds the map. After exiting keyboard control, save the map in the same terminal while SLAM is still running.
-
-```bash
 bash scripts/save_map.sh my_map artifacts/maps
 ```
 
-The script writes `my_map.yaml` and `my_map.pgm`. To use the saved map in Nav2, select it separately. Cartographer runs without IMU input in this configuration.
+Path-tracking mode follows [src/navcraft_mission/paths/demo_path.txt](src/navcraft_mission/paths/demo_path.txt) in `odom` without global planning or obstacle avoidance, exporting samples to `/tmp/navcraft_tracking.csv` and summary stats to `/tmp/navcraft_tracking.json`.
 
-### 3. Path tracking
-
-To run Stanley, change `pure_pursuit` to `stanley`.
-
-```bash
-bash scripts/demo.sh up mode:=tracking controller:=pure_pursuit gui:=true
-```
-
-The robot follows the bundled [demo path](src/navcraft_mission/paths/demo_path.txt) in the `odom` frame. This mode has **no global planning or laser-based obstacle avoidance**. The evaluator writes samples to `/tmp/navcraft_tracking.csv` and saves a summary to `/tmp/navcraft_tracking.json` on normal shutdown. See the [operating guide](docs/development.md#参数与入口) to change the path or output locations.
-
-`use_rviz` applies only to navigation. All modes share the unified `/emergency_stop` service (`bash scripts/demo.sh estop` / `release`). See [mode controls](docs/development.md#模式与急停).
-
-## Development and documentation
-
-The ROS packages are in `src/`, and the build, demo, and test tools are in `scripts/`. After building, run the documentation and software checks.
+### Reproduce Checks & Visuals
 
 ```bash
 python3 scripts/check_docs.py
 bash scripts/test.sh
+python3 scripts/test_warehouse.py
+python3 scripts/render_demos.py
 ```
+
+## Documentation
 
 | Guide | Contents |
 |---|---|
-| [Architecture](docs/architecture.md) | Package responsibilities, control chains, sensors, and TF |
-| [Development and operation](docs/development.md) | Warehouse demo, parameters, optional backends, and troubleshooting |
-| [Validation](docs/validation.md) | How to rerun tests, what passed, and what they cover |
-| [Licensing](docs/licensing.md) | License scope, commercial permission, and third-party notices |
+| [docs/architecture.md](docs/architecture.md) | 6-package boundaries, control chains, sensors, and TF tree |
+| [docs/development.md](docs/development.md) | Warehouse demo, parameters, optional backends (`ros2_control` / UDP / mock), troubleshooting |
+| [docs/validation.md](docs/validation.md) | Full test matrix, reproduction commands, and acceptance scope |
+| [docs/licensing.md](docs/licensing.md) | License scope, commercial permission, and third-party notices |
 
-The guides are in Chinese. The tests cover simulation and software mocks. Real-hardware performance, mapping accuracy, and controller rankings are outside the validation scope. NavCraft focuses on single-robot navigation. It does not schedule fleets, automate facilities, or manage charging workflows.
+Detailed guides are in Chinese. Validation covers Gazebo simulation and software mocks; real-hardware performance, fleet scheduling, and charging workflows are outside the project scope.
 
 ## License
 
-NavCraft is source-available under [PolyForm Noncommercial 1.0.0](LICENSE). Uses outside the license's permissions require separate written authorization. See [licensing](docs/licensing.md) and [NOTICE](NOTICE); third-party components retain their own licenses.
+Source-available under [PolyForm Noncommercial 1.0.0](LICENSE). Uses outside the license permissions require separate written authorization. See [docs/licensing.md](docs/licensing.md) and [NOTICE](NOTICE) for third-party notices.

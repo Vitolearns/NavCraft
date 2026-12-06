@@ -1,58 +1,84 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="760" height="1103" viewBox="0 0 760 1103" role="img" aria-labelledby="title desc">
-<title id="title">NavCraft 总体架构</title>
-<desc id="desc">每次只有一种模式控制 Gazebo 底盘。导航时，任务执行器向 Nav2 下发航点，并把任务状态交给速度保护节点，由后者决定是否放行 Nav2 的速度指令。建图由键盘驱动机器人，独立跟踪沿预设路径行驶。</desc>
-<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M 1 1 L 8 5 L 1 9" fill="none" stroke="#91999f" stroke-width="1.7"/></marker></defs>
-<rect width="760" height="1103" fill="#fcfdff"/>
-<g font-family="Noto Sans CJK SC,Microsoft YaHei,Droid Sans Fallback,DejaVu Sans,sans-serif">
-<text x="380" y="55" font-size="34" font-weight="700" fill="#00569b" text-anchor="middle">NavCraft 总体架构</text>
-<text x="380" y="96" font-size="21" font-weight="400" fill="#536c7f" text-anchor="middle">demo.sh up 每次启动一种模式</text>
-<rect x="24" y="120" width="710" height="392" rx="14" fill="#f1f7fc" stroke="#d9dfe4" stroke-width="2"/>
-<rect x="24" y="535" width="340" height="264" rx="14" fill="#f5f7f9" stroke="#d9dfe4" stroke-width="2"/>
-<rect x="394" y="535" width="340" height="264" rx="14" fill="#f5f7f9" stroke="#d9dfe4" stroke-width="2"/>
-<path d="M 188 226 L 188 275" fill="none" stroke="#91999f" stroke-width="2.1" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<path d="M 374 319 L 328 319" fill="none" stroke="#91999f" stroke-width="2.1" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<path d="M 188 362 L 188 441" fill="none" stroke="#91999f" stroke-width="2.1" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<path d="M 328 200 L 697 200 Q 710 200 710 213 L 710 408 Q 710 421 697 421 L 612 421 Q 602 421 602 431 L 602 441" fill="none" stroke="#91999f" stroke-width="2.1" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<path d="M 194 745 L 194 822" fill="none" stroke="#91999f" stroke-width="2.1" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<path d="M 564 674 L 564 822" fill="none" stroke="#91999f" stroke-width="2.1" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<path d="M 686 467 L 736 467 Q 749 467 749 480 L 749 976 Q 749 989 736 989 L 698 989" fill="none" stroke="#91999f" stroke-width="2.1" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<path d="M 380 909 L 380 963" fill="none" stroke="#91999f" stroke-width="2.1" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<rect x="48" y="174" width="280" height="52" rx="25" fill="#e4f3ff" stroke="#cfdae3" stroke-width="2"/>
-<text x="188" y="208" font-size="25" font-weight="700" fill="#00569b" text-anchor="middle">navcraft_mission</text>
-<rect x="48" y="275" width="280" height="87" rx="25" fill="#e4f3ff" stroke="#cfdae3" stroke-width="2"/>
-<text x="188" y="308" font-size="25" font-weight="700" fill="#00569b" text-anchor="middle">Nav2</text>
-<text x="188" y="348" font-size="21" font-weight="400" fill="#00569b" text-anchor="middle">定位、规划与控制</text>
-<rect x="374" y="246" width="312" height="149" rx="25" fill="#e4f3ff" stroke="#cfdae3" stroke-width="2"/>
-<text x="530" y="281" font-size="25" font-weight="700" fill="#00569b" text-anchor="middle">导航输入</text>
-<text x="530" y="321" font-size="21" font-weight="400" fill="#00569b" text-anchor="middle">静态地图 + 激光 → AMCL</text>
-<text x="530" y="350" font-size="21" font-weight="400" fill="#00569b" text-anchor="middle">激光 + 深度 → 代价地图</text>
-<text x="530" y="379" font-size="21" font-weight="400" fill="#00569b" text-anchor="middle">轮式里程计 + IMU → EKF</text>
-<rect x="48" y="441" width="638" height="52" rx="25" fill="#e4f3ff" stroke="#cfdae3" stroke-width="2"/>
-<text x="367" y="475" font-size="25" font-weight="700" fill="#00569b" text-anchor="middle">navcraft_control · cmd_vel_safety_gate</text>
-<rect x="44" y="587" width="300" height="87" rx="25" fill="#e4f3ff" stroke="#cfdae3" stroke-width="2"/>
-<text x="194" y="620" font-size="17.1137" font-weight="700" fill="#00569b" text-anchor="middle">SLAM Toolbox / Cartographer</text>
-<text x="194" y="660" font-size="20.9375" font-weight="400" fill="#00569b" text-anchor="middle">激光 + 轮式里程计 → /map</text>
-<rect x="44" y="693" width="300" height="52" rx="25" fill="#e4f3ff" stroke="#cfdae3" stroke-width="2"/>
-<text x="194" y="727" font-size="25" font-weight="700" fill="#00569b" text-anchor="middle">键盘遥控</text>
-<rect x="414" y="587" width="300" height="87" rx="25" fill="#e4f3ff" stroke="#cfdae3" stroke-width="2"/>
-<text x="564" y="620" font-size="21.0031" font-weight="700" fill="#00569b" text-anchor="middle">Pure Pursuit / Stanley</text>
-<text x="564" y="660" font-size="21" font-weight="400" fill="#00569b" text-anchor="middle">预设路径 + 轮式里程计</text>
-<rect x="88" y="822" width="584" height="87" rx="25" fill="#e4f3ff" stroke="#cfdae3" stroke-width="2"/>
-<text x="380" y="855" font-size="25" font-weight="700" fill="#00569b" text-anchor="middle">twist_mux → navcraft_control</text>
-<text x="380" y="895" font-size="21" font-weight="400" fill="#00569b" text-anchor="middle">统一安全门（require_mission_running=false）</text>
-<rect x="62" y="963" width="636" height="87" rx="25" fill="#e4f3ff" stroke="#cfdae3" stroke-width="2"/>
-<text x="380" y="996" font-size="25" font-weight="700" fill="#00569b" text-anchor="middle">navcraft_platform · Gazebo 差速机器人</text>
-<text x="380" y="1036" font-size="21" font-weight="400" fill="#00569b" text-anchor="middle">/cmd_vel → ros_gz_bridge → DiffDrive</text>
-<text x="379" y="159" font-size="25" font-weight="700" fill="#3d5568" text-anchor="middle">navigation · 默认导航</text>
-<text x="284" y="254" font-size="20" font-weight="400" fill="#536c7f" text-anchor="middle">/navigate_to_pose</text>
-<text x="280" y="407" font-size="21" font-weight="400" fill="#536c7f" text-anchor="middle">/nav2_cmd_vel</text>
-<text x="508" y="190" font-size="21" font-weight="400" fill="#536c7f" text-anchor="middle">/execution_state</text>
-<text x="194" y="574" font-size="25" font-weight="700" fill="#3d5568" text-anchor="middle">slam · 激光建图</text>
-<text x="564" y="574" font-size="25" font-weight="700" fill="#3d5568" text-anchor="middle">tracking · 独立路径跟踪</text>
-<rect x="94" y="750" width="200" height="38" rx="19" fill="#f6fbff" stroke="#cfdeeb" stroke-width="1.7"/>
-<text x="194" y="776" font-size="19" font-weight="700" fill="#00569b" text-anchor="middle">/teleop_cmd_vel</text>
-<rect x="453" y="723" width="222" height="38" rx="19" fill="#f6fbff" stroke="#cfdeeb" stroke-width="1.7"/>
-<text x="564" y="749" font-size="19" font-weight="700" fill="#00569b" text-anchor="middle">/tracking_cmd_vel</text>
-<text x="380" y="1080" font-size="21" font-weight="400" fill="#536c7f" text-anchor="middle">只有当前模式的速度保护节点发布 /cmd_vel</text>
-</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 356" width="960" height="356" role="img" aria-label="NavCraft 6 包单向分层架构">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#475569"/>
+    </marker>
+    <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#16A34A"/>
+    </marker>
+    <marker id="arrOrange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#EA580C"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="958" height="354" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+
+  <!-- Top Orchestration & Contract Banner -->
+  <rect x="20" y="16" width="920" height="32" rx="16" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="480" y="37" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Noto Sans CJK SC,Microsoft YaHei,Droid Sans Fallback,DejaVu Sans,sans-serif" font-size="13" font-weight="700" fill="#334155">navcraft_bringup（三模式互斥编排） · navcraft_interfaces（公共 .msg / .srv / .action 契约）</text>
+
+  <!-- Top bypass arrow: navcraft_mission -> navcraft_control (/execution_state) -->
+  <path d="M 122 104 L 122 72 L 594 72 L 594 98" fill="none" stroke="#16A34A" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#arrGreen)"/>
+  <rect x="256" y="59" width="214" height="24" rx="12" fill="#F0FDF4" stroke="#86EFAC" stroke-width="1"/>
+  <text x="363" y="75" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Noto Sans CJK SC,Microsoft YaHei,Droid Sans Fallback,DejaVu Sans,sans-serif" font-size="11.5" font-weight="700" fill="#15803D">/execution_state（仅 RUNNING 放行）</text>
+
+  <!-- Block 1: navcraft_mission -->
+  <g transform="translate(20, 104)">
+    <rect x="0" y="0" width="204" height="176" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.6"/>
+    <text x="102" y="24" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Noto Sans CJK SC,Microsoft YaHei,Droid Sans Fallback,DejaVu Sans,sans-serif" font-size="11.5" font-weight="700" fill="#64748B">L4 · 任务与评估</text>
+    <text x="102" y="48" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14.5" font-weight="700" fill="#0F172A">navcraft_mission</text>
+    <line x1="16" y1="60" x2="188" y2="60" stroke="#E2E8F0" stroke-width="1.2"/>
+    <text x="102" y="88" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Noto Sans CJK SC,Microsoft YaHei,Droid Sans Fallback,DejaVu Sans,sans-serif" font-size="13" font-weight="600" fill="#334155">单线程有限航点状态机</text>
+    <text x="102" y="116" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Noto Sans CJK SC,Microsoft YaHei,Droid Sans Fallback,DejaVu Sans,sans-serif" font-size="12.5" fill="#475569">六站路线 · 暂停 / 恢复 / 取消</text>
+    <text x="102" y="144" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Noto Sans CJK SC,Microsoft YaHei,Droid Sans Fallback,DejaVu Sans,sans-serif" font-size="12.5" fill="#475569">跟踪误差评估（CSV / JSON）</text>
+  </g>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="224" y1="192" x2="250" y2="192" stroke="#475569" stroke-width="2.1" marker-end="url(#arr)"/>
+
+  <!-- Block 2: navcraft_autonomy -->
+  <g transform="translate(256, 104)">
+    <rect x="0" y="0" width="212" height="176" rx="10" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.7"/>
+    <text x="106" y="24" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Noto Sans CJK SC,Microsoft YaHei,Droid Sans Fallback,DejaVu Sans,sans-serif" font-size="11.5" font-weight="700" fill="#0369A1">L3 · 自主算法（三选一）</text>
+    <text x="106" y="48" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14.5" font-weight="700" fill="#0F172A">navcraft_autonomy</text>
+    <line x1="16" y1="60" x2="196" y2="60" stroke="#E2E8F0" stroke-width="1.2"/>
+    <text x="106" y="88" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Noto Sans CJK SC,Microsoft YaHei,Droid Sans Fallback,DejaVu Sans,sans-serif" font-size="12.8" font-weight="700" fill="#0369A1">navigation：AMCL + Nav2</text>
+    <text x="106" y="116" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Noto Sans CJK SC,Microsoft YaHei,Droid Sans Fallback,DejaVu Sans,sans-serif" font-size="12.5" fill="#334155">slam：Toolbox / Cartographer</text>
+    <text x="106" y="144" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Noto Sans CJK SC,Microsoft YaHei,Droid Sans Fallback,DejaVu Sans,sans-serif" font-size="12.5" fill="#334155">tracking：Pure Pursuit / Stanley</text>
+  </g>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="468" y1="192" x2="494" y2="192" stroke="#475569" stroke-width="2.1" marker-end="url(#arr)"/>
+
+  <!-- Block 3: navcraft_control (Highlighted Unified Safety Gate) -->
+  <g transform="translate(500, 104)">
+    <rect x="0" y="0" width="218" height="176" rx="10" fill="#F0FDF4" stroke="#16A34A" stroke-width="1.9"/>
+    <text x="109" y="24" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Noto Sans CJK SC,Microsoft YaHei,Droid Sans Fallback,DejaVu Sans,sans-serif" font-size="11.5" font-weight="700" fill="#15803D">L2 · 统一故障安全门控</text>
+    <text x="109" y="48" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14.5" font-weight="700" fill="#14532D">navcraft_control</text>
+    <line x1="16" y1="60" x2="202" y2="60" stroke="#BBF7D0" stroke-width="1.2"/>
+    <text x="109" y="84" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Noto Sans CJK SC,Microsoft YaHei,Droid Sans Fallback,DejaVu Sans,sans-serif" font-size="12.5" font-weight="700" fill="#166534">唯一 cmd_vel_safety_gate</text>
+    <text x="109" y="106" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Noto Sans CJK SC,Microsoft YaHei,Droid Sans Fallback,DejaVu Sans,sans-serif" font-size="11.8" font-weight="600" fill="#166534">steady_clock · 统一 /emergency_stop</text>
+    <text x="109" y="128" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Noto Sans CJK SC,Microsoft YaHei,Droid Sans Fallback,DejaVu Sans,sans-serif" font-size="11.8" fill="#15803D">twist_mux · 故障监督联动</text>
+    <rect x="16" y="140" width="186" height="24" rx="12" fill="#14532D"/>
+    <text x="109" y="156" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.2" font-weight="700" fill="#DCFCE7">唯一 /cmd_vel · ±0.5 m/s</text>
+  </g>
+
+  <!-- Arrow 3 -> 4 -->
+  <line x1="718" y1="192" x2="744" y2="192" stroke="#16A34A" stroke-width="2.2" marker-end="url(#arrGreen)"/>
+
+  <!-- Block 4: navcraft_platform -->
+  <g transform="translate(750, 104)">
+    <rect x="0" y="0" width="190" height="176" rx="10" fill="#F8FAFC" stroke="#475569" stroke-width="1.6"/>
+    <text x="95" y="24" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Noto Sans CJK SC,Microsoft YaHei,Droid Sans Fallback,DejaVu Sans,sans-serif" font-size="11.5" font-weight="700" fill="#475569">L1 · 平台与硬件抽象层</text>
+    <text x="95" y="48" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="700" fill="#0F172A">navcraft_platform</text>
+    <line x1="14" y1="60" x2="176" y2="60" stroke="#E2E8F0" stroke-width="1.2"/>
+    <text x="95" y="88" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Noto Sans CJK SC,Microsoft YaHei,Droid Sans Fallback,DejaVu Sans,sans-serif" font-size="12.5" font-weight="600" fill="#334155">Gazebo + RGB-D 深度 + EKF</text>
+    <text x="95" y="116" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Noto Sans CJK SC,Microsoft YaHei,Droid Sans Fallback,DejaVu Sans,sans-serif" font-size="12.3" fill="#475569">激光 / IMU 传感器规范化</text>
+    <text x="95" y="144" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Noto Sans CJK SC,Microsoft YaHei,Droid Sans Fallback,DejaVu Sans,sans-serif" font-size="11.6" fill="#475569">ChassisBackend + ros2_control</text>
+  </g>
+
+  <!-- Bottom Feedback Arrow: navcraft_platform -> navcraft_autonomy -->
+  <path d="M 845 280 L 845 322 L 362 322 L 362 286" fill="none" stroke="#EA580C" stroke-width="2.0" stroke-dasharray="6 4" marker-end="url(#arrOrange)"/>
+  <rect x="408" y="307" width="394" height="30" rx="15" fill="#FFF7ED" stroke="#FDBA74" stroke-width="1.2"/>
+  <text x="605" y="327" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Noto Sans CJK SC,Microsoft YaHei,Droid Sans Fallback,DejaVu Sans,sans-serif" font-size="12.5" font-weight="700" fill="#C2410C">闭环观测反馈：/scan · /camera/scan · /imu/data · /odom · /tf</text>
+</svg>

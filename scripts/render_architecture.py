@@ -115,147 +115,172 @@ class Diagram:
         return '\n'.join([*body, '</g></svg>', ''])
 
 
-def badge(label, value, color):
-    """A self-contained README badge. Text widths also fix the fallback font layout."""
-    left = math.ceil(units(label) * 12) + 16
-    right = math.ceil(units(value) * 12) + 16
-    width = left + right
-    title = escape(f'{label}: {value}')
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="22" '
-            f'viewBox="0 0 {width} 22" role="img"><title>{title}</title>'
-            f'<clipPath id="clip"><rect width="{width}" height="22" rx="4"/></clipPath>'
-            f'<g clip-path="url(#clip)"><rect width="{left}" height="22" fill="#334453"/>'
-            f'<rect x="{left}" width="{right}" height="22" fill="{color}"/></g>'
-            '<g font-family="DejaVu Sans,Verdana,sans-serif" font-size="11" fill="white" '
-            'text-anchor="middle">'
-            f'<text x="{left/2:g}" y="15">{escape(label)}</text>'
-            f'<text x="{left+right/2:g}" y="15">{escape(value)}</text></g></svg>\n')
-
-
-def warehouse_cover():
-    """Draw the actual static collision footprints and six map-frame mission goals."""
-    world = ROOT/'src/navcraft_platform/worlds/indoor_room.sdf.xacro'
-    svg = [
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 280" role="img" '
-        'aria-labelledby="title desc">',
-        '<title id="title">NavCraft · Warehouse navigation</title>',
-        '<desc id="desc">Six numbered mission stops on the simulated warehouse floor plan, '
-        'with positive map Y pointing up.</desc>',
-        '<defs><pattern id="grid" width="23" height="23" patternUnits="userSpaceOnUse">'
-        '<path d="M23 0H0V23" fill="none" stroke="#32485b" stroke-width="0.8"/>'
-        '</pattern></defs>',
-        '<rect width="1000" height="280" rx="15" fill="#101e2d"/>',
-        '<g font-family="DejaVu Sans,Arial,sans-serif">',
-        '<text x="38" y="100" font-size="64" font-weight="700" fill="#f6f8fa">NavCraft</text>',
-        '<text x="42" y="139" font-size="23" fill="#b9ccda">Warehouse navigation simulator</text>',
-        '<path d="M42 168H430" stroke="#3b5264"/>',
-        '<text x="42" y="202" font-size="17" fill="#76dfc4">Six-stop warehouse mission</text>',
-        '<text x="42" y="230" font-size="15" fill="#c4d3df">Known-map navigation · SLAM · Path tracking</text>',
-        '<g transform="translate(621 140)">',
-        '<rect x="-128" y="-128" width="256" height="256" rx="6" fill="url(#grid)" '
-        'stroke="#3b5264"/>',
-        '<g transform="scale(23 -23)" fill="#718999">',
-    ]
-    for x, y, width, height, yaw, _ in obstacles(world):
-        svg.append(f'<rect x="{-width/2:g}" y="{-height/2:g}" width="{width:g}" '
-                   f'height="{height:g}" transform="translate({x:g} {y:g}) '
-                   f'rotate({math.degrees(yaw):g})"/>')
-    svg.append('</g>')
-    for index, (_, (x, y)) in enumerate(STATIONS, 1):
-        svg.append(f'<circle cx="{23*x:g}" cy="{-23*y:g}" r="9" fill="#85e5c9" stroke="#101e2d"/>')
-        svg.append(f'<text x="{23*x:g}" y="{-23*y+4:g}" text-anchor="middle" '
-                   f'font-size="11" font-weight="700" fill="#132c31">{index}</text>')
-    svg += ['</g>', '<g transform="translate(777 48)">',
-            '<text font-size="12" letter-spacing="1.5" fill="#90a8ba">MISSION STOPS</text>']
-    for index, (name, _) in enumerate(STATIONS, 1):
-        y = 30 * index
-        svg.append(f'<text y="{y}" font-size="15" fill="#85e5c9">{index:02d}</text>')
-        svg.append(f'<text x="32" y="{y}" font-size="16" fill="#edf2f6">'
-                   f'{escape(name.replace("_", " ").title())}</text>')
-    svg += ['</g></g></svg>', '']
-    return '\n'.join(svg)
+def logo_svg(*, dark=False):
+    """Minimalist light/dark wordmark logo for GitHub README <picture> headers."""
+    bg = '#1E293B' if dark else '#0F172A'
+    stroke = ' stroke="#334155" stroke-width="1.5"' if dark else ''
+    text_main = '#F8FAFC' if dark else '#0F172A'
+    text_accent = '#38BDF8' if dark else '#0284C7'
+    return (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 84" width="420" height="84" '
+        'role="img" aria-label="NavCraft">\n'
+        '  <g transform="translate(8, 10)">\n'
+        f'    <rect x="0" y="0" width="64" height="64" rx="14" fill="{bg}"{stroke}/>\n'
+        '    <rect x="12" y="13" width="11" height="16" rx="2" fill="#334155"/>\n'
+        '    <rect x="41" y="35" width="11" height="16" rx="2" fill="#334155"/>\n'
+        '    <path d="M 16 49 C 24 49, 26 32, 33 27 C 40 22, 43 18, 49 16" '
+        'fill="none" stroke="#38BDF8" stroke-opacity="0.35" stroke-width="6.5" stroke-linecap="round"/>\n'
+        '    <path d="M 16 49 C 24 49, 26 32, 33 27 C 40 22, 43 18, 49 16" '
+        'fill="none" stroke="#22C55E" stroke-width="3.6" stroke-linecap="round"/>\n'
+        '    <circle cx="16" cy="49" r="3.8" fill="#38BDF8"/>\n'
+        '    <circle cx="33" cy="27" r="3.2" fill="#F97316"/>\n'
+        '    <circle cx="49" cy="16" r="4.4" fill="#22C55E"/>\n'
+        '  </g>\n'
+        '  <text x="90" y="60" font-family="Inter, -apple-system, BlinkMacSystemFont, \'Segoe UI\', '
+        f'Roboto, Helvetica, Arial, sans-serif" font-size="54" font-weight="800" letter-spacing="-1.6" '
+        f'fill="{text_main}">Nav<tspan fill="{text_accent}">Craft</tspan></text>\n'
+        '</svg>\n'
+    )
 
 
 def overview(*, english=False):
+    """Wide-screen horizontal 6-package layered architecture diagram."""
+    font = "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, " + FONT
+    mono = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
     if english:
-        labels = {
-            'title': 'NavCraft architecture',
-            'subtitle': 'demo.sh up · choose one mode',
-            'navigation': 'navigation · Default',
-            'nav2': 'Plan and control',
-            'inputs': ('Navigation inputs', [
-                'Static map + lidar → AMCL',
-                'Lidar + depth → costmaps',
-                'Wheel odom + IMU → EKF',
-            ]),
-            'slam': 'slam · Mapping',
-            'mapping': 'Lidar + wheel odom → /map',
-            'keyboard': 'Keyboard control',
-            'tracking': 'tracking · Path tracking',
-            'tracking_inputs': 'Reference path + wheel odom',
-            'experimental_gate': 'Unified safety gate (require_mission_running=false)',
-            'robot': 'navcraft_platform · Gazebo differential-drive robot',
-            'publisher': 'One /cmd_vel publisher in the active mode',
-            'description': ('One mode at a time controls the Gazebo robot. In navigation, '
-                            'the mission executor sends goals to Nav2 and task state to the safety gate. '
-                            'The gate passes or stops Nav2 velocity commands. Mapping uses keyboard '
-                            'control, while tracking follows a preset path.'),
+        t = {
+            'aria': 'NavCraft 6-Package Layered Architecture',
+            'top': 'navcraft_bringup (mode:=navigation | slam | tracking)  ·  navcraft_interfaces (shared .msg / .srv / .action)',
+            'c1_tag': 'L4 · Mission & Eval',
+            'c1_l1': 'Bounded Sequence FSM',
+            'c1_l2': '6-Stop Route · Pause/Cancel',
+            'c1_l3': 'CSV / JSON Evaluator',
+            'c2_tag': 'L3 · Autonomy (1 Mode)',
+            'c2_l1': 'navigation: AMCL + Nav2',
+            'c2_l2': 'slam: Toolbox / Carto',
+            'c2_l3': 'tracking: PP / Stanley',
+            'c3_tag': 'L2 · Fail-Closed Safety Gate',
+            'c3_l1': 'Single cmd_vel_safety_gate',
+            'c3_l2': 'steady_clock · /emergency_stop',
+            'c3_l3': 'twist_mux · fault_supervisor',
+            'c3_pill': 'Unique /cmd_vel · ±0.5 m/s',
+            'c4_tag': 'L1 · Platform HAL',
+            'c4_l1': 'Gazebo + RGB-D + EKF',
+            'c4_l2': 'Lidar / IMU Adapters',
+            'c4_l3': 'ChassisBackend + ros2_control',
+            'bypass_state': '/execution_state (RUNNING gate)',
+            'feedback': 'Closed-Loop Feedback: /scan · /camera/scan · /imu/data · /odom · /tf',
         }
     else:
-        labels = {
-            'title': 'NavCraft 总体架构',
-            'subtitle': 'demo.sh up 每次启动一种模式',
-            'navigation': 'navigation · 默认导航',
-            'nav2': '定位、规划与控制',
-            'inputs': ('导航输入', [
-                '静态地图 + 激光 → AMCL',
-                '激光 + 深度 → 代价地图',
-                '轮式里程计 + IMU → EKF',
-            ]),
-            'slam': 'slam · 激光建图',
-            'mapping': '激光 + 轮式里程计 → /map',
-            'keyboard': '键盘遥控',
-            'tracking': 'tracking · 独立路径跟踪',
-            'tracking_inputs': '预设路径 + 轮式里程计',
-            'experimental_gate': '统一安全门（require_mission_running=false）',
-            'robot': 'navcraft_platform · Gazebo 差速机器人',
-            'publisher': '只有当前模式的速度保护节点发布 /cmd_vel',
-            'description': ('每次只有一种模式控制 Gazebo 底盘。导航时，任务执行器向 Nav2 下发航点，'
-                            '并把任务状态交给速度保护节点，由后者决定是否放行 Nav2 的速度指令。'
-                            '建图由键盘驱动机器人，独立跟踪沿预设路径行驶。'),
+        t = {
+            'aria': 'NavCraft 6 包单向分层架构',
+            'top': 'navcraft_bringup（三模式互斥编排） · navcraft_interfaces（公共 .msg / .srv / .action 契约）',
+            'c1_tag': 'L4 · 任务与评估',
+            'c1_l1': '单线程有限航点状态机',
+            'c1_l2': '六站路线 · 暂停 / 恢复 / 取消',
+            'c1_l3': '跟踪误差评估（CSV / JSON）',
+            'c2_tag': 'L3 · 自主算法（三选一）',
+            'c2_l1': 'navigation：AMCL + Nav2',
+            'c2_l2': 'slam：Toolbox / Cartographer',
+            'c2_l3': 'tracking：Pure Pursuit / Stanley',
+            'c3_tag': 'L2 · 统一故障安全门控',
+            'c3_l1': '唯一 cmd_vel_safety_gate',
+            'c3_l2': 'steady_clock · 统一 /emergency_stop',
+            'c3_l3': 'twist_mux · 故障监督联动',
+            'c3_pill': '唯一 /cmd_vel · ±0.5 m/s',
+            'c4_tag': 'L1 · 平台与硬件抽象层',
+            'c4_l1': 'Gazebo + RGB-D 深度 + EKF',
+            'c4_l2': '激光 / IMU 传感器规范化',
+            'c4_l3': 'ChassisBackend + ros2_control',
+            'bypass_state': '/execution_state（仅 RUNNING 放行）',
+            'feedback': '闭环观测反馈：/scan · /camera/scan · /imu/data · /odom · /tf',
         }
 
-    d = Diagram(760, 1103, labels['title'], labels['subtitle'])
-    d.group(24, 120, 710, 392, labels['navigation'], fill='#f1f7fc')
-    d.box(48, 174, 280, 52, 'navcraft_mission')
-    d.box(48, 275, 280, 87, 'Nav2', [labels['nav2']])
-    d.box(374, 246, 312, 149, *labels['inputs'])
-    d.box(48, 441, 638, 52, 'navcraft_control · cmd_vel_safety_gate')
-    d.edge([(188, 226), (188, 275)])
-    d.note(284, 254, '/navigate_to_pose', 20)
-    d.edge([(374, 319), (328, 319)])
-    d.edge([(188, 362), (188, 441)])
-    d.note(280, 407, '/nav2_cmd_vel', 21)
-    d.edge([(328, 200), (710, 200), (710, 421), (602, 421), (602, 441)])
-    d.note(508, 190, '/execution_state', 21)
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 356" width="960" height="356" role="img" aria-label="{escape(t['aria'])}">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#475569"/>
+    </marker>
+    <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#16A34A"/>
+    </marker>
+    <marker id="arrOrange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#EA580C"/>
+    </marker>
+  </defs>
 
-    d.group(24, 535, 340, 264, labels['slam'])
-    d.group(394, 535, 340, 264, labels['tracking'])
-    d.box(44, 587, 300, 87, 'SLAM Toolbox / Cartographer', [labels['mapping']])
-    d.box(44, 693, 300, 52, labels['keyboard'])
-    d.box(414, 587, 300, 87, 'Pure Pursuit / Stanley', [labels['tracking_inputs']])
-    d.edge([(194, 745), (194, 822)])
-    d.pill(194, 773, '/teleop_cmd_vel', 19)
-    d.edge([(564, 674), (564, 822)])
-    d.pill(564, 746, '/tracking_cmd_vel', 19)
-    d.box(88, 822, 584, 87, 'twist_mux → navcraft_control', [labels['experimental_gate']])
+  <rect x="1" y="1" width="958" height="354" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
 
-    # Draw both routes to the base. Only the selected mode publishes /cmd_vel.
-    d.edge([(686, 467), (749, 467), (749, 989), (698, 989)])
-    d.edge([(380, 909), (380, 963)])
-    d.box(62, 963, 636, 87, labels['robot'], ['/cmd_vel → ros_gz_bridge → DiffDrive'])
-    d.note(380, 1080, labels['publisher'], 21)
-    return d.svg(description=labels['description'], footer=False)
+  <!-- Top Orchestration & Contract Banner -->
+  <rect x="20" y="16" width="920" height="32" rx="16" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="480" y="37" text-anchor="middle" font-family="{font}" font-size="13" font-weight="700" fill="#334155">{escape(t['top'])}</text>
+
+  <!-- Top bypass arrow: navcraft_mission -> navcraft_control (/execution_state) -->
+  <path d="M 122 104 L 122 72 L 594 72 L 594 98" fill="none" stroke="#16A34A" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#arrGreen)"/>
+  <rect x="256" y="59" width="214" height="24" rx="12" fill="#F0FDF4" stroke="#86EFAC" stroke-width="1"/>
+  <text x="363" y="75" text-anchor="middle" font-family="{font}" font-size="11.5" font-weight="700" fill="#15803D">{escape(t['bypass_state'])}</text>
+
+  <!-- Block 1: navcraft_mission -->
+  <g transform="translate(20, 104)">
+    <rect x="0" y="0" width="204" height="176" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.6"/>
+    <text x="102" y="24" text-anchor="middle" font-family="{font}" font-size="11.5" font-weight="700" fill="#64748B">{escape(t['c1_tag'])}</text>
+    <text x="102" y="48" text-anchor="middle" font-family="{mono}" font-size="14.5" font-weight="700" fill="#0F172A">navcraft_mission</text>
+    <line x1="16" y1="60" x2="188" y2="60" stroke="#E2E8F0" stroke-width="1.2"/>
+    <text x="102" y="88" text-anchor="middle" font-family="{font}" font-size="13" font-weight="600" fill="#334155">{escape(t['c1_l1'])}</text>
+    <text x="102" y="116" text-anchor="middle" font-family="{font}" font-size="12.5" fill="#475569">{escape(t['c1_l2'])}</text>
+    <text x="102" y="144" text-anchor="middle" font-family="{font}" font-size="12.5" fill="#475569">{escape(t['c1_l3'])}</text>
+  </g>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="224" y1="192" x2="250" y2="192" stroke="#475569" stroke-width="2.1" marker-end="url(#arr)"/>
+
+  <!-- Block 2: navcraft_autonomy -->
+  <g transform="translate(256, 104)">
+    <rect x="0" y="0" width="212" height="176" rx="10" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.7"/>
+    <text x="106" y="24" text-anchor="middle" font-family="{font}" font-size="11.5" font-weight="700" fill="#0369A1">{escape(t['c2_tag'])}</text>
+    <text x="106" y="48" text-anchor="middle" font-family="{mono}" font-size="14.5" font-weight="700" fill="#0F172A">navcraft_autonomy</text>
+    <line x1="16" y1="60" x2="196" y2="60" stroke="#E2E8F0" stroke-width="1.2"/>
+    <text x="106" y="88" text-anchor="middle" font-family="{font}" font-size="12.8" font-weight="700" fill="#0369A1">{escape(t['c2_l1'])}</text>
+    <text x="106" y="116" text-anchor="middle" font-family="{font}" font-size="12.5" fill="#334155">{escape(t['c2_l2'])}</text>
+    <text x="106" y="144" text-anchor="middle" font-family="{font}" font-size="12.5" fill="#334155">{escape(t['c2_l3'])}</text>
+  </g>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="468" y1="192" x2="494" y2="192" stroke="#475569" stroke-width="2.1" marker-end="url(#arr)"/>
+
+  <!-- Block 3: navcraft_control (Highlighted Unified Safety Gate) -->
+  <g transform="translate(500, 104)">
+    <rect x="0" y="0" width="218" height="176" rx="10" fill="#F0FDF4" stroke="#16A34A" stroke-width="1.9"/>
+    <text x="109" y="24" text-anchor="middle" font-family="{font}" font-size="11.5" font-weight="700" fill="#15803D">{escape(t['c3_tag'])}</text>
+    <text x="109" y="48" text-anchor="middle" font-family="{mono}" font-size="14.5" font-weight="700" fill="#14532D">navcraft_control</text>
+    <line x1="16" y1="60" x2="202" y2="60" stroke="#BBF7D0" stroke-width="1.2"/>
+    <text x="109" y="84" text-anchor="middle" font-family="{font}" font-size="12.5" font-weight="700" fill="#166534">{escape(t['c3_l1'])}</text>
+    <text x="109" y="106" text-anchor="middle" font-family="{font}" font-size="11.8" font-weight="600" fill="#166534">{escape(t['c3_l2'])}</text>
+    <text x="109" y="128" text-anchor="middle" font-family="{font}" font-size="11.8" fill="#15803D">{escape(t['c3_l3'])}</text>
+    <rect x="16" y="140" width="186" height="24" rx="12" fill="#14532D"/>
+    <text x="109" y="156" text-anchor="middle" font-family="{mono}" font-size="11.2" font-weight="700" fill="#DCFCE7">{escape(t['c3_pill'])}</text>
+  </g>
+
+  <!-- Arrow 3 -> 4 -->
+  <line x1="718" y1="192" x2="744" y2="192" stroke="#16A34A" stroke-width="2.2" marker-end="url(#arrGreen)"/>
+
+  <!-- Block 4: navcraft_platform -->
+  <g transform="translate(750, 104)">
+    <rect x="0" y="0" width="190" height="176" rx="10" fill="#F8FAFC" stroke="#475569" stroke-width="1.6"/>
+    <text x="95" y="24" text-anchor="middle" font-family="{font}" font-size="11.5" font-weight="700" fill="#475569">{escape(t['c4_tag'])}</text>
+    <text x="95" y="48" text-anchor="middle" font-family="{mono}" font-size="14" font-weight="700" fill="#0F172A">navcraft_platform</text>
+    <line x1="14" y1="60" x2="176" y2="60" stroke="#E2E8F0" stroke-width="1.2"/>
+    <text x="95" y="88" text-anchor="middle" font-family="{font}" font-size="12.5" font-weight="600" fill="#334155">{escape(t['c4_l1'])}</text>
+    <text x="95" y="116" text-anchor="middle" font-family="{font}" font-size="12.3" fill="#475569">{escape(t['c4_l2'])}</text>
+    <text x="95" y="144" text-anchor="middle" font-family="{font}" font-size="11.6" fill="#475569">{escape(t['c4_l3'])}</text>
+  </g>
+
+  <!-- Bottom Feedback Arrow: navcraft_platform -> navcraft_autonomy -->
+  <path d="M 845 280 L 845 322 L 362 322 L 362 286" fill="none" stroke="#EA580C" stroke-width="2.0" stroke-dasharray="6 4" marker-end="url(#arrOrange)"/>
+  <rect x="408" y="307" width="394" height="30" rx="15" fill="#FFF7ED" stroke="#FDBA74" stroke-width="1.2"/>
+  <text x="605" y="327" text-anchor="middle" font-family="{font}" font-size="12.5" font-weight="700" fill="#C2410C">{escape(t['feedback'])}</text>
+</svg>
+'''
 
 
 def warehouse():
@@ -408,13 +433,8 @@ def tf_ownership():
 
 
 def outputs():
-    version = ET.parse(ROOT/'src/navcraft_platform/package.xml').findtext('version')
-    return {'badge-ros.svg': badge('ROS 2', 'Jazzy', '#315b7a'),
-            'badge-gazebo.svg': badge('Gazebo', 'Harmonic', '#99570c'),
-            'badge-ubuntu.svg': badge('Ubuntu', '24.04', '#ad4429'),
-            'badge-version.svg': badge('version', 'v' + version, '#26695e'),
-            'badge-license.svg': badge('license', 'PolyForm Noncommercial 1.0.0', '#64518d'),
-            'warehouse-cover.svg':warehouse_cover(),
+    return {'logo-light.svg': logo_svg(dark=False),
+            'logo-dark.svg': logo_svg(dark=True),
             'architecture-overview.svg':overview(),
             'architecture-overview.en.svg':overview(english=True),
             'warehouse-navigation.svg':warehouse(),
