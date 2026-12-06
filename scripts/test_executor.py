@@ -288,7 +288,7 @@ def main():
         stop(proc)
 
         # Test the velocity gate independently, using controlled heartbeat and velocity publishers.
-        gate = launch('navcraft_safety', 'cmd_vel_safety_gate_node')
+        gate = launch('navcraft_control', 'cmd_vel_safety_gate_node')
         velocity = []
         subscription = node.create_subscription(Twist, '/cmd_vel', lambda m: velocity.append(m.linear.x), 10)
         state_pub = node.create_publisher(String, '/execution_state', 10)

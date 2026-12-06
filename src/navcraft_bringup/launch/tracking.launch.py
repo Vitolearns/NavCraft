@@ -17,13 +17,13 @@ def generate_launch_description():
     scenario_name = LaunchConfiguration("scenario_name")
     calibration_file = LaunchConfiguration("calibration_file")
     default_path = PathJoinSubstitution(
-        [FindPackageShare("navcraft_evaluation"), "paths", "demo_path.txt"]
+        [FindPackageShare("navcraft_mission"), "paths", "demo_path.txt"]
     )
     cmd_vel_stack_launch = PathJoinSubstitution(
-        [FindPackageShare("navcraft_teleop"), "launch", "cmd_vel_stack.launch.py"]
+        [FindPackageShare("navcraft_control"), "launch", "cmd_vel_stack.launch.py"]
     )
     default_calibration_file = PathJoinSubstitution(
-        [FindPackageShare("navcraft_hardware"), "config", "chassis_calibration.yaml"]
+        [FindPackageShare("navcraft_platform"), "config", "chassis_calibration.yaml"]
     )
     pure_pursuit_selected = PythonExpression(["'", controller, "' == 'pure_pursuit'"])
     stanley_selected = PythonExpression(["'", controller, "' == 'stanley'"])
@@ -39,20 +39,20 @@ def generate_launch_description():
             DeclareLaunchArgument("use_twist_mux", default_value="true"),
             DeclareLaunchArgument("calibration_file", default_value=default_calibration_file),
             Node(
-                package="navcraft_tracking",
+                package="navcraft_autonomy",
                 executable="path_publisher_node",
                 parameters=[{"path_file": path_file, "frame_id": "odom", "use_sim_time": use_sim_time}],
                 output="screen",
             ),
             Node(
-                package="navcraft_tracking",
+                package="navcraft_autonomy",
                 executable="pure_pursuit_controller_node",
                 condition=IfCondition(pure_pursuit_selected),
                 parameters=[{"use_sim_time": use_sim_time}],
                 output="screen",
             ),
             Node(
-                package="navcraft_tracking",
+                package="navcraft_autonomy",
                 executable="stanley_controller_node",
                 condition=IfCondition(stanley_selected),
                 parameters=[{"use_sim_time": use_sim_time}],
@@ -68,14 +68,14 @@ def generate_launch_description():
                 }.items(),
             ),
             Node(
-                package="navcraft_hardware",
+                package="navcraft_platform",
                 executable="chassis_driver_node",
                 condition=IfCondition(use_mock_chassis),
                 parameters=[calibration_file, {"backend": "mock", "publish_tf": True, "use_sim_time": use_sim_time}],
                 output="screen",
             ),
             Node(
-                package="navcraft_evaluation",
+                package="navcraft_mission",
                 executable="experiment_runner_node",
                 parameters=[
                     {

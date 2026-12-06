@@ -134,7 +134,7 @@ def badge(label, value, color):
 
 def warehouse_cover():
     """Draw the actual static collision footprints and six map-frame mission goals."""
-    world = ROOT/'src/navcraft_simulation/worlds/indoor_room.sdf.xacro'
+    world = ROOT/'src/navcraft_platform/worlds/indoor_room.sdf.xacro'
     svg = [
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 280" role="img" '
         'aria-labelledby="title desc">',
@@ -193,8 +193,8 @@ def overview(*, english=False):
             'keyboard': 'Keyboard control',
             'tracking': 'tracking · Path tracking',
             'tracking_inputs': 'Reference path + wheel odom',
-            'experimental_gate': 'Velocity gate for SLAM or tracking',
-            'robot': 'Gazebo differential-drive robot',
+            'experimental_gate': 'Unified safety gate (require_mission_running=false)',
+            'robot': 'navcraft_platform · Gazebo differential-drive robot',
             'publisher': 'One /cmd_vel publisher in the active mode',
             'description': ('One mode at a time controls the Gazebo robot. In navigation, '
                             'the mission executor sends goals to Nav2 and task state to the safety gate. '
@@ -217,8 +217,8 @@ def overview(*, english=False):
             'keyboard': '键盘遥控',
             'tracking': 'tracking · 独立路径跟踪',
             'tracking_inputs': '预设路径 + 轮式里程计',
-            'experimental_gate': '供建图或跟踪使用的速度保护',
-            'robot': 'Gazebo 差速机器人',
+            'experimental_gate': '统一安全门（require_mission_running=false）',
+            'robot': 'navcraft_platform · Gazebo 差速机器人',
             'publisher': '只有当前模式的速度保护节点发布 /cmd_vel',
             'description': ('每次只有一种模式控制 Gazebo 底盘。导航时，任务执行器向 Nav2 下发航点，'
                             '并把任务状态交给速度保护节点，由后者决定是否放行 Nav2 的速度指令。'
@@ -230,7 +230,7 @@ def overview(*, english=False):
     d.box(48, 174, 280, 52, 'navcraft_mission')
     d.box(48, 275, 280, 87, 'Nav2', [labels['nav2']])
     d.box(374, 246, 312, 149, *labels['inputs'])
-    d.box(48, 441, 638, 52, 'navcraft_safety')
+    d.box(48, 441, 638, 52, 'navcraft_control · cmd_vel_safety_gate')
     d.edge([(188, 226), (188, 275)])
     d.note(284, 254, '/navigate_to_pose', 20)
     d.edge([(374, 319), (328, 319)])
@@ -248,7 +248,7 @@ def overview(*, english=False):
     d.pill(194, 773, '/teleop_cmd_vel', 19)
     d.edge([(564, 674), (564, 822)])
     d.pill(564, 746, '/tracking_cmd_vel', 19)
-    d.box(88, 822, 584, 87, 'twist_mux → navcraft_teleop', [labels['experimental_gate']])
+    d.box(88, 822, 584, 87, 'twist_mux → navcraft_control', [labels['experimental_gate']])
 
     # Draw both routes to the base. Only the selected mode publishes /cmd_vel.
     d.edge([(686, 467), (749, 467), (749, 989), (698, 989)])
@@ -308,8 +308,8 @@ def warehouse():
     d.box(650,1745,650,105,'Nav2 速度 /nav2_cmd_vel',['路径跟随或恢复行为产生 Twist'])
     d.edge([(715,1590),(715,1680),(850,1680),(850,1745)])
     d.edge([(1230,1590),(1230,1680),(1120,1680),(1120,1745)])
-    d.box(1470,1745,260,105,'导航急停',['/emergency_stop'])
-    d.box(620,1970,850,195,'navcraft_safety · 导航速度门',
+    d.box(1470,1745,260,105,'统一急停',['/emergency_stop'])
+    d.box(620,1970,850,195,'navcraft_control · 统一速度安全门',
           ['仅 RUNNING 放行；状态心跳与速度各自 < 300 ms','锁存急停 · 拒绝非有限值 · 限幅 ±0.5 m/s、±1.2 rad/s','暂停 / 取消 / FAULT / 超时 → 零速；解除急停需要新速度'])
     d.edge([(975,1850),(975,1970)])
     d.edge([(1600,1850),(1600,1915),(1410,1915),(1410,1970)])
@@ -408,7 +408,7 @@ def tf_ownership():
 
 
 def outputs():
-    version = ET.parse(ROOT/'src/navcraft_simulation/package.xml').findtext('version')
+    version = ET.parse(ROOT/'src/navcraft_platform/package.xml').findtext('version')
     return {'badge-ros.svg': badge('ROS 2', 'Jazzy', '#315b7a'),
             'badge-gazebo.svg': badge('Gazebo', 'Harmonic', '#99570c'),
             'badge-ubuntu.svg': badge('Ubuntu', '24.04', '#ad4429'),

@@ -54,24 +54,24 @@ RViz 显示 `/map`、机器人、`/scan`、绿色全局路径 `/plan`、局部�
 
 | 模式 | 速度来源 | 最终门控包 | 急停 SetBool 服务 |
 |---|---|---|---|
-| navigation | `/nav2_cmd_vel` | navcraft_safety | `/emergency_stop` |
-| slam | `/teleop_cmd_vel` | navcraft_teleop | `/enable_emergency_stop` |
-| tracking | `/tracking_cmd_vel`，遥控可高优先级接管 | navcraft_teleop | `/enable_emergency_stop` |
+| navigation | `/nav2_cmd_vel` | `navcraft_control`（`require_mission_running=true`） | `/emergency_stop` |
+| slam | `/teleop_cmd_vel`（经 `twist_mux`） | `navcraft_control`（`require_mission_running=false`） | `/emergency_stop` |
+| tracking | `/tracking_cmd_vel`（经 `twist_mux`，遥控可高优先级接管） | `navcraft_control`（`require_mission_running=false`） | `/emergency_stop` |
 
 实验默认 twist_mux 的 teleop/tracking/nav2 优先级为 100/60/40，输入超时均为 0.5 s，下游实验门再检查超时、急停和安全状态。配置有 nav2 输入不代表默认导航走该链。use_twist_mux=false 是另一实现，不同时启动。
 
-demo.sh estop/release 只用于导航。SLAM/跟踪控制终端手动加载环境并设置同域（示例默认 73）：
+三种模式现在共用统一的 `/emergency_stop` 服务，均可直接使用 `bash scripts/demo.sh estop` / `release`，或手动调用：
 
 ```bash
 source /opt/ros/jazzy/setup.bash
 source install-navcraft/local_setup.bash
 export ROS_DOMAIN_ID=73
 export ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
-ros2 service call /enable_emergency_stop std_srvs/srv/SetBool '{data: true}'
-ros2 service call /enable_emergency_stop std_srvs/srv/SetBool '{data: false}'
+ros2 service call /emergency_stop std_srvs/srv/SetBool '{data: true}'
+ros2 service call /emergency_stop std_srvs/srv/SetBool '{data: false}'
 ```
 
-SLAM 可运行 `ros2 run navcraft_teleop keyboard_teleop_node --ros-args -p topic:=/teleop_cmd_vel`，显式覆盖默认的 `/virtual_rc/cmd_vel`，对接当前仲裁输入。W/S 调整前进速度，A/D 调整转向，X/空格停车，Q 停车退出；松开按键不会自动清零。无键盘交互时可发短时低速：
+SLAM 可运行 `ros2 run navcraft_control keyboard_teleop_node --ros-args -p topic:=/teleop_cmd_vel`，显式覆盖默认的 `/virtual_rc/cmd_vel`，对接当前仲裁输入。W/S 调整前进速度，A/D 调整转向，X/空格停车，Q 停车退出；松开按键不会自动清零。无键盘交互时可发短时低速：
 
 ```bash
 timeout 2s ros2 topic pub --rate 10 /teleop_cmd_vel geometry_msgs/msg/Twist \
@@ -88,19 +88,19 @@ timeout 到时退出码 124 属于预期，随后发零速并观察停车；遥�
 | 目的 | 文件 / 入口 | 注意 |
 |---|---|---|
 | 模式 | navcraft_bringup/launch/navcraft.launch.py | 一次一条链 |
-| 几何与安装 | navcraft_description/config/robot_geometry.yaml | 同步 URDF、SDF、footprint |
-| 传感器频率、相机、物理步长 | navcraft_simulation/config/simulation_physics.yaml | 配置不等于实测精度 |
-| 默认导航 | navcraft_navigation/config/nav2_basic.yaml | AMCL、NavFn、RPP 和激光/深度双源障碍层 |
-| 仿真运动估计 | navcraft_simulation/config/navigation_ekf.yaml | 轮式里程计与 IMU，EKF 独占导航 odom TF |
-| footprint | navcraft_navigation/config/robot_footprint.yaml | 模型改变后核查 |
+| 几何与安装 | navcraft_platform/config/robot_geometry.yaml | 同步 URDF、SDF、footprint |
+| 传感器频率、相机、物理步长 | navcraft_platform/config/simulation_physics.yaml | 配置不等于实测精度 |
+| 默认导航 | navcraft_autonomy/config/nav2_basic.yaml | AMCL、NavFn、RPP 和激光/深度双源障碍层 |
+| 仿真运动估计 | navcraft_platform/config/navigation_ekf.yaml | 轮式里程计与 IMU，EKF 独占导航 odom TF |
+| footprint | navcraft_autonomy/config/robot_footprint.yaml | 模型改变后核查 |
 | 六站与障碍 | scripts/warehouse_route.py、warehouse_obstacle.py | map 坐标，目标在设施外，障碍不与车身重叠 |
-| 跟踪路径 | navcraft_evaluation/paths/ | 当前路径配置为 odom 帧 |
-| 地图目录 | navcraft_navigation/launch/map_manager.launch.py | 默认导航已启动，不在线切换 map_server |
-| 区域/高级 profile | navcraft_navigation/launch/profiles.launch.py、zone_filters.launch.py | 可选，默认关闭 |
-| 诊断 | navcraft_diagnostics/launch/health.launch.py | 默认关闭；急停面向实验仲裁 |
-| 底盘 | navcraft_hardware/launch/hardware.launch.py | mock/Serial/UDP，与 Gazebo 互斥 |
-| 硬件 EKF | navcraft_hardware/launch/hardware_ekf.launch.py | 独立底盘入口 |
-| ros2_control | navcraft_hardware/launch/ros2_control_hardware.launch.py | 与 Gazebo DiffDrive 互斥 |
+| 跟踪路径 | navcraft_mission/paths/ | 当前路径配置为 odom 帧 |
+| 地图目录 | navcraft_autonomy/launch/map_manager.launch.py | 默认导航已启动，不在线切换 map_server |
+| 区域/高级 profile | navcraft_autonomy/launch/profiles.launch.py、zone_filters.launch.py | 可选，默认关闭 |
+| 诊断与安全监督 | navcraft_control/launch/health.launch.py | 默认关闭；统一接入 `/emergency_stop` |
+| 底盘 | navcraft_platform/launch/hardware.launch.py | mock/Serial/UDP，与 Gazebo 互斥 |
+| 硬件 EKF | navcraft_platform/launch/hardware_ekf.launch.py | 独立底盘入口 |
+| ros2_control | navcraft_platform/launch/ros2_control_hardware.launch.py | 与 Gazebo DiffDrive 互斥 |
 
 跟踪输出路径可指定：
 
@@ -140,7 +140,7 @@ bash scripts/demo.sh up mode:=tracking controller:=stanley \
 | up 后不动 | 导航还需 warehouse/run，SLAM 需遥控；检查 execution_state |
 | 任务被拒 | 已有任务、FAULT、非 map 目标、空目标或循环请求 |
 | 服务/话题不存在 | 核对域、overlay 和模式；普通控制终端不继承 demo 环境 |
-| 急停解除后不动 | 需要新速度和合法任务状态，不复用旧命令；服务名称按模式区分 |
+| 急停解除后不动 | 需要新速度和合法任务状态，不复用旧命令；三模式共用 `/emergency_stop` |
 | FAULT | 下层接收/取消结果未知，先确保旧导航停止，再整体重启，不能强改 RUNNING |
 | domain already has a managed demo | 回到已有启动终端正常关闭并等回收；不删锁绕过活跃进程 |
 | 多个 cmd_vel 发布者 | `ros2 topic info /cmd_vel --verbose` 查找并关闭自己重复启动的链 |

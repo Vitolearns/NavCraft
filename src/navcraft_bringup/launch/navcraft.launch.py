@@ -18,7 +18,7 @@ def start(context):
             'gui': LaunchConfiguration('gui'), 'use_rviz': LaunchConfiguration('use_rviz')})]
     if mode not in ('slam', 'tracking'):
         raise ValueError('mode must be navigation, slam, or tracking')
-    actions = [include('navcraft_simulation', 'sim.launch.py', {'gui': LaunchConfiguration('gui')})]
+    actions = [include('navcraft_platform', 'sim.launch.py', {'gui': LaunchConfiguration('gui')})]
     if mode == 'tracking':
         controller = LaunchConfiguration('controller').perform(context)
         if controller not in ('pure_pursuit', 'stanley'):
@@ -28,9 +28,9 @@ def start(context):
             'output_csv': LaunchConfiguration('output_csv'),
             'output_json': LaunchConfiguration('output_json')})]
     else:
-        actions += [include('navcraft_teleop', 'cmd_vel_stack.launch.py', {
+        actions += [include('navcraft_control', 'cmd_vel_stack.launch.py', {
             'use_sim_time': 'true', 'default_source': 'teleop'}),
-            include('navcraft_navigation', 'slam.launch.py', {
+            include('navcraft_autonomy', 'slam.launch.py', {
                 'use_sim_time': 'true', 'slam_mode': LaunchConfiguration('slam_mode')})]
     return actions
 

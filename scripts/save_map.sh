@@ -2,7 +2,7 @@
 set -euo pipefail
 
 name="${1:-indoor_room}"
-output_dir="${2:-src/navcraft_navigation/maps}"
+output_dir="${2:-src/navcraft_autonomy/maps}"
 map_topic="${3:-/map}"
 save_timeout_sec="${4:-10.0}"
 base="${output_dir}/${name}"

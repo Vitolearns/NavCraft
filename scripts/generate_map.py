@@ -73,7 +73,7 @@ def generate(world, output):
 if __name__ == '__main__':
     root = Path(__file__).resolve().parents[1]
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--world', type=Path, default=root/'src/navcraft_simulation/worlds/indoor_room.sdf.xacro')
-    parser.add_argument('--output', type=Path, default=root/'src/navcraft_navigation/maps/indoor_room.pgm')
+    parser.add_argument('--world', type=Path, default=root/'src/navcraft_platform/worlds/indoor_room.sdf.xacro')
+    parser.add_argument('--output', type=Path, default=root/'src/navcraft_autonomy/maps/indoor_room.pgm')
     args = parser.parse_args()
     generate(args.world, args.output)

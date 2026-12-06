@@ -29,7 +29,7 @@
 <text x="530" y="350" font-size="21" font-weight="400" fill="#00569b" text-anchor="middle">激光 + 深度 → 代价地图</text>
 <text x="530" y="379" font-size="21" font-weight="400" fill="#00569b" text-anchor="middle">轮式里程计 + IMU → EKF</text>
 <rect x="48" y="441" width="638" height="52" rx="25" fill="#e4f3ff" stroke="#cfdae3" stroke-width="2"/>
-<text x="367" y="475" font-size="25" font-weight="700" fill="#00569b" text-anchor="middle">navcraft_safety</text>
+<text x="367" y="475" font-size="25" font-weight="700" fill="#00569b" text-anchor="middle">navcraft_control · cmd_vel_safety_gate</text>
 <rect x="44" y="587" width="300" height="87" rx="25" fill="#e4f3ff" stroke="#cfdae3" stroke-width="2"/>
 <text x="194" y="620" font-size="17.1137" font-weight="700" fill="#00569b" text-anchor="middle">SLAM Toolbox / Cartographer</text>
 <text x="194" y="660" font-size="20.9375" font-weight="400" fill="#00569b" text-anchor="middle">激光 + 轮式里程计 → /map</text>
@@ -39,10 +39,10 @@
 <text x="564" y="620" font-size="21.0031" font-weight="700" fill="#00569b" text-anchor="middle">Pure Pursuit / Stanley</text>
 <text x="564" y="660" font-size="21" font-weight="400" fill="#00569b" text-anchor="middle">预设路径 + 轮式里程计</text>
 <rect x="88" y="822" width="584" height="87" rx="25" fill="#e4f3ff" stroke="#cfdae3" stroke-width="2"/>
-<text x="380" y="855" font-size="25" font-weight="700" fill="#00569b" text-anchor="middle">twist_mux → navcraft_teleop</text>
-<text x="380" y="895" font-size="21" font-weight="400" fill="#00569b" text-anchor="middle">供建图或跟踪使用的速度保护</text>
+<text x="380" y="855" font-size="25" font-weight="700" fill="#00569b" text-anchor="middle">twist_mux → navcraft_control</text>
+<text x="380" y="895" font-size="21" font-weight="400" fill="#00569b" text-anchor="middle">统一安全门（require_mission_running=false）</text>
 <rect x="62" y="963" width="636" height="87" rx="25" fill="#e4f3ff" stroke="#cfdae3" stroke-width="2"/>
-<text x="380" y="996" font-size="25" font-weight="700" fill="#00569b" text-anchor="middle">Gazebo 差速机器人</text>
+<text x="380" y="996" font-size="25" font-weight="700" fill="#00569b" text-anchor="middle">navcraft_platform · Gazebo 差速机器人</text>
 <text x="380" y="1036" font-size="21" font-weight="400" fill="#00569b" text-anchor="middle">/cmd_vel → ros_gz_bridge → DiffDrive</text>
 <text x="379" y="159" font-size="25" font-weight="700" fill="#3d5568" text-anchor="middle">navigation · 默认导航</text>
 <text x="284" y="254" font-size="20" font-weight="400" fill="#536c7f" text-anchor="middle">/navigate_to_pose</text>

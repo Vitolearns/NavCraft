@@ -7,9 +7,9 @@ set -u
 
 mux_log="/tmp/robot_fault_supervisor_mux.log"
 supervisor_log="/tmp/robot_fault_supervisor.log"
-ros2 run navcraft_teleop cmd_vel_mux_node >"${mux_log}" 2>&1 &
+ros2 run navcraft_control cmd_vel_safety_gate_node --ros-args -p require_mission_running:=false >"${mux_log}" 2>&1 &
 mux_pid=$!
-ros2 run navcraft_diagnostics fault_supervisor_node --ros-args -p startup_grace_ms:=0 -p command_cooldown_ms:=50 >"${supervisor_log}" 2>&1 &
+ros2 run navcraft_control fault_supervisor_node --ros-args -p startup_grace_ms:=0 -p command_cooldown_ms:=50 >"${supervisor_log}" 2>&1 &
 supervisor_pid=$!
 
 cleanup() {
@@ -48,8 +48,7 @@ wait_for_estop() {
   done
 }
 
-wait_for_service "/enable_emergency_stop"
-wait_for_service "/clear_emergency_stop"
+wait_for_service "/emergency_stop"
 ros2 topic type /fault_supervisor/state | rg "navcraft_interfaces/msg/RobotState"
 
 ros2 topic pub --once /system_health navcraft_interfaces/msg/RobotState "{state: ERROR, message: injected fault, recoverable: false}" >/tmp/robot_fault_inject.log 2>&1

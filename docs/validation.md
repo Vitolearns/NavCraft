@@ -2,6 +2,21 @@
 
 环境：Ubuntu 24.04 / ROS 2 Jazzy / Gazebo Harmonic。构建使用 Jazzy underlay；生成目录为 `build-navcraft/`、`install-navcraft/`、`log-navcraft/` 和 `artifacts/`。
 
+## 6 包分层架构与统一安全门重构（2026-12-06）
+
+将原 13 个 `navcraft_*` 包收敛为严格单向依赖的 6 包架构（`navcraft_interfaces`、`navcraft_platform`、`navcraft_control`、`navcraft_autonomy`、`navcraft_mission`、`navcraft_bringup`），合并双轨安全门为统一 `navcraft_control/cmd_vel_safety_gate_node`（全模式使用 `steady_clock` 看门狗与唯一 `/emergency_stop` 服务，打通 `fault_supervisor_node`）。
+
+| 验证 | 结果 |
+|---|---|
+| 文档与图完整性 | `python3 scripts/check_docs.py` 通过：6 份 Markdown、102 个本地链接、11 张可复现 SVG、27 处场景引用 / 28 个媒体依赖。 |
+| 全新 6 包构建 | 清空旧 13 包构建产物后执行 `bash scripts/build_ws.sh`，6 包全部编译通过。 |
+| 单元与故障注入回归 | 域 174 执行 `bash scripts/test.sh`：119 项 colcon 测试通过（含新增 4 项统一安全门单测），0 错误/失败/跳过；37 项 Action 与安全门故障注入检查全部通过。 |
+| 底盘、监督与 mock 模式 | 域 182 `test_mock_chassis.py`（8 项）、域 183 `udp_sim_acceptance.sh`、域 184 `check_fault_supervisor.sh`（接入统一 `/emergency_stop`）、域 185 `test_modes.py ros2_control`（5 项）、域 186/187 `pure_pursuit` / `stanley`（各 6 项）全部通过。 |
+| Gazebo 基础仿真与多模式 | 域 188 `test_simulation.py` 21 项通过（含 30 cm 深度障碍标记与清除、双航点、暂停/恢复/取消）；域 189 `slam_toolbox`（产出 199×199 占据栅格）通过；域 190 `gazebo_pure_pursuit` 6 项通过；域 191 `test_lifecycle.py` 11 项通过（首次运行遇到同域快速重启 FastDDS `/map_server/change_state` 响应偶发超时，复跑全部通过）。 |
+| Gazebo 仓库六站与绕障 | 域 192 执行 `scripts/test_warehouse.py`，26 项全部通过。六站最大世界坐标误差 **0.202 m**、最大地图坐标误差 **0.205 m**（阈值 0.35 m），世界轨迹长 **27.193 m**，模型原点到动态障碍中心最近 **0.675 m**。 |
+
+本轮未重跑 `cartographer`、`gazebo_stanley` 与远端 GitHub Actions CI / Docker。
+
 ## 跟踪评估修复（2026-11-12）
 
 在 `cb03ac2` 基础上修正了两种独立跟踪器的实际速度记录，并为评估话题增加专用
@@ -10,8 +25,8 @@
 不再把采样数、误差值解释成导航目标数、行程或耗时。接口迁移说明见
 [跟踪评估数据](development.md#跟踪评估数据)。
 
-- [速度回归](../src/navcraft_tracking/test/test_tracking_speed.launch.py)：两种跟踪器均覆盖静止、前进、倒退，以及终点零指令与非零实测速度并存的情形。
-- [统计与导出回归](../src/navcraft_evaluation/test/test_tracking_statistics.launch.py)：检查零样本状态、已知样本的计数和绝对误差均值，并核对正常退出后的 CSV 与 JSON。
+- [速度回归](../src/navcraft_autonomy/test/test_tracking_speed.launch.py)：两种跟踪器均覆盖静止、前进、倒退，以及终点零指令与非零实测速度并存的情形。
+- [统计与导出回归](../src/navcraft_mission/test/test_tracking_statistics.launch.py)：检查零样本状态、已知样本的计数和绝对误差均值，并核对正常退出后的 CSV 与 JSON。
 - 13 包构建通过。域 211 执行 `scripts/test.sh`：115 项 colcon 测试通过，0 错误、失败或跳过；37 项任务与速度保护检查通过。
 - 域 212 / 213 分别执行 `test_modes.py gazebo_pure_pursuit` / `gazebo_stanley`，各 6 项通过，包含运动、唯一最终速度发布者、急停指令与底盘停稳。
 
@@ -24,7 +39,7 @@
 | 验证 | 结果 |
 |---|---|
 | 构建与软件回归 | 13 包编译通过。域 195 执行 `scripts/test.sh`，110 项 colcon 测试通过，0 跳过。37 项任务与速度保护检查、8 项 mock 底盘检查通过。 |
-| 轮速与 IMU | [EKF 回归](../src/navcraft_simulation/test/test_navigation_ekf.launch.py) 固定轮速，保持车轮报告的偏航角速度为零。陀螺仪输入从 +0.45 改为 −0.45 rad/s，滤波后的偏航角速度随之换向。 |
+| 轮速与 IMU | [EKF 回归](../src/navcraft_platform/test/test_navigation_ekf.launch.py) 固定轮速，保持车轮报告的偏航角速度为零。陀螺仪输入从 +0.45 改为 −0.45 rad/s，滤波后的偏航角速度随之换向。 |
 | RGB-D 障碍检测 | 域 193 的 [基础仿真](../scripts/test_simulation.py) 通过 21 项检查。在车前放入 30 cm 高的箱子，二维激光从箱顶上方扫过。相机深度让两张代价地图标记箱子，移开后两图均清除。双航点、暂停、恢复和取消均通过。 |
 | 其他模式 | 域 196 的 SLAM Toolbox 生成占据栅格地图，域 197 的 Gazebo Stanley 跟踪通过运动与急停检查。 |
 
@@ -87,7 +102,7 @@ ROS_DOMAIN_ID=190 python3 scripts/test_lifecycle.py
 
 仓库输出 `artifacts/navcraft-warehouse/result.json` 与 `observations.json`，基础仿真输出 `artifacts/navcraft-simulation/`，任务保护输出 `artifacts/navcraft-regression/`。这些目录由测试生成，不是发布包中的预置报告。
 
-导航急停服务 `/emergency_stop`；SLAM/跟踪使用 `/enable_emergency_stop`。SLAM 遥控输入 `/teleop_cmd_vel`。详细操作见 [维护文档](development.md)。
+三模式共用统一急停服务 `/emergency_stop`。SLAM 遥控输入 `/teleop_cmd_vel`。详细操作见 [维护文档](development.md)。
 
 ## 发布检查（2026-11-05）
 

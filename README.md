@@ -38,7 +38,7 @@ rosdep install --from-paths src --ignore-src -r -y --rosdistro jazzy
 bash scripts/build_ws.sh
 ```
 
-The script generates the warehouse map and builds all 13 packages. It writes to `build-navcraft/`, `install-navcraft/`, and `log-navcraft/`. If you already have a checkout, start in its root and skip the first two commands.
+The script generates the warehouse map and builds all 6 packages. It writes to `build-navcraft/`, `install-navcraft/`, and `log-navcraft/`. If you already have a checkout, start in its root and skip the first two commands.
 
 ## Run
 
@@ -89,7 +89,7 @@ source /opt/ros/jazzy/setup.bash
 source install-navcraft/local_setup.bash
 export ROS_DOMAIN_ID=73
 export ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
-ros2 run navcraft_teleop keyboard_teleop_node --ros-args -p topic:=/teleop_cmd_vel
+ros2 run navcraft_control keyboard_teleop_node --ros-args -p topic:=/teleop_cmd_vel
 ```
 
 Use W and S to change forward speed, A and D to change turning speed, and X or Space to stop. Press Q to stop and exit. **Releasing a key does not stop the robot.** You drive the robot and steer around obstacles while SLAM builds the map. After exiting keyboard control, save the map in the same terminal while SLAM is still running.
@@ -108,9 +108,9 @@ To run Stanley, change `pure_pursuit` to `stanley`.
 bash scripts/demo.sh up mode:=tracking controller:=pure_pursuit gui:=true
 ```
 
-The robot follows the bundled [demo path](src/navcraft_evaluation/paths/demo_path.txt) in the `odom` frame. This mode has **no global planning or laser-based obstacle avoidance**. The evaluator writes samples to `/tmp/navcraft_tracking.csv` and saves a summary to `/tmp/navcraft_tracking.json` on normal shutdown. See the [operating guide](docs/development.md#参数与入口) to change the path or output locations.
+The robot follows the bundled [demo path](src/navcraft_mission/paths/demo_path.txt) in the `odom` frame. This mode has **no global planning or laser-based obstacle avoidance**. The evaluator writes samples to `/tmp/navcraft_tracking.csv` and saves a summary to `/tmp/navcraft_tracking.json` on normal shutdown. See the [operating guide](docs/development.md#参数与入口) to change the path or output locations.
 
-`use_rviz` applies only to navigation. Use `/enable_emergency_stop` in SLAM and tracking, and `demo.sh estop/release` in navigation. See [mode controls](docs/development.md#模式与急停).
+`use_rviz` applies only to navigation. All modes share the unified `/emergency_stop` service (`bash scripts/demo.sh estop` / `release`). See [mode controls](docs/development.md#模式与急停).
 
 ## Development and documentation
 

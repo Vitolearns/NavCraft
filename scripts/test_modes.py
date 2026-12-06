@@ -72,7 +72,7 @@ try:
         from geometry_msgs.msg import TwistStamped
         from controller_manager_msgs.srv import ListControllers
         sub('/diff_drive_controller/odom', Odometry)
-        start(['ros2', 'launch', 'navcraft_hardware',
+        start(['ros2', 'launch', 'navcraft_platform',
                'ros2_control_hardware.launch.py', 'backend:=mock'], 'ros2_control')
         check('controller odometry received', wait(lambda: '/diff_drive_controller/odom' in seen, 40))
         active = False
@@ -117,7 +117,7 @@ try:
             seen['/odom'].pose.pose.position.y - p0.y) > 0.5, 25))
         check('one final velocity publisher', node.count_publishers('/cmd_vel') == 1)
         q = SetBool.Request(); q.data = True
-        check('emergency stop accepted', service(SetBool, '/enable_emergency_stop', q).success)
+        check('emergency stop accepted', service(SetBool, '/emergency_stop', q).success)
         check('emergency stop zero command', wait(lambda: '/cmd_vel' in seen and
             abs(seen['/cmd_vel'].linear.x) + abs(seen['/cmd_vel'].angular.z) < 1e-8, 3))
         p1 = seen['/odom'].pose.pose.position

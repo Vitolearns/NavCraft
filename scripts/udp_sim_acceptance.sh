@@ -72,10 +72,10 @@ odom_x_from_sample() {
   ' "$1"
 }
 
-start_bg chassis_simulator ros2 launch navcraft_hardware chassis_simulator.launch.py \
+start_bg chassis_simulator ros2 launch navcraft_platform chassis_simulator.launch.py \
   bind_host:=127.0.0.1 \
   port:="${port}"
-start_bg chassis_driver ros2 run navcraft_hardware chassis_driver_node --ros-args \
+start_bg chassis_driver ros2 run navcraft_platform chassis_driver_node --ros-args \
   -p backend:=udp \
   -p udp_host:=127.0.0.1 \
   -p udp_port:="${port}" \

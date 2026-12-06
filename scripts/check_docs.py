@@ -52,7 +52,7 @@ def check_diagrams(errors):
 
 
 def check_media(errors):
-    sim = ROOT / 'src/navcraft_simulation'
+    sim = ROOT / 'src/navcraft_platform'
     media = (sim / 'media').resolve()
     world = sim / 'worlds/indoor_room.sdf.xacro'
     refs = []

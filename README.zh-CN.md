@@ -38,7 +38,7 @@ rosdep install --from-paths src --ignore-src -r -y --rosdistro jazzy
 bash scripts/build_ws.sh
 ```
 
-脚本生成仓库地图并编译全部 13 个包。输出目录是 `build-navcraft/`、`install-navcraft/` 和 `log-navcraft/`。如果已经克隆了项目，进入现有项目根目录，跳过开头两条命令。
+脚本生成仓库地图并编译全部 6 个包。输出目录是 `build-navcraft/`、`install-navcraft/` 和 `log-navcraft/`。如果已经克隆了项目，进入现有项目根目录，跳过开头两条命令。
 
 ## 三种运行模式
 
@@ -89,7 +89,7 @@ source /opt/ros/jazzy/setup.bash
 source install-navcraft/local_setup.bash
 export ROS_DOMAIN_ID=73
 export ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
-ros2 run navcraft_teleop keyboard_teleop_node --ros-args -p topic:=/teleop_cmd_vel
+ros2 run navcraft_control keyboard_teleop_node --ros-args -p topic:=/teleop_cmd_vel
 ```
 
 W/S 调整前进速度，A/D 调整转向速度，X 或空格停车，Q 停车并退出。**松开按键不会自动停车。** SLAM 负责更新地图，开车和绕障由你操作。退出键盘遥控后，保持 SLAM 运行，在同一终端保存地图。
@@ -108,9 +108,9 @@ bash scripts/save_map.sh my_map artifacts/maps
 bash scripts/demo.sh up mode:=tracking controller:=pure_pursuit gui:=true
 ```
 
-小车沿 `odom` 坐标系下的 [预设路径](src/navcraft_evaluation/paths/demo_path.txt) 行驶。该模式**没有全局规划或激光避障**。评估节点把采样写到 `/tmp/navcraft_tracking.csv`，正常退出时把汇总写到 `/tmp/navcraft_tracking.json`。要替换预设路径或修改输出位置，见 [参数与入口](docs/development.md#参数与入口)。
+小车沿 `odom` 坐标系下的 [预设路径](src/navcraft_mission/paths/demo_path.txt) 行驶。该模式**没有全局规划或激光避障**。评估节点把采样写到 `/tmp/navcraft_tracking.csv`，正常退出时把汇总写到 `/tmp/navcraft_tracking.json`。要替换预设路径或修改输出位置，见 [参数与入口](docs/development.md#参数与入口)。
 
-`use_rviz` 只对导航生效。建图和跟踪用 `/enable_emergency_stop`，导航用 `demo.sh estop/release`。见 [模式与急停](docs/development.md#模式与急停)。
+`use_rviz` 只对导航生效。三种模式共用统一的 `/emergency_stop` 服务（`bash scripts/demo.sh estop` / `release`）。见 [模式与急停](docs/development.md#模式与急停)。
 
 ## 开发与文档
 

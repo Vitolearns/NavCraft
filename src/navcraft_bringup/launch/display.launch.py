@@ -9,19 +9,19 @@ from launch_ros.substitutions import FindPackageShare
 def generate_launch_description():
     use_rviz = LaunchConfiguration("use_rviz")
     geometry_file = LaunchConfiguration("geometry_file")
-    navcraft_description_file = PathJoinSubstitution(
-        [FindPackageShare("navcraft_description"), "urdf", "robot.urdf.xacro"]
+    navcraft_platform_file = PathJoinSubstitution(
+        [FindPackageShare("navcraft_platform"), "urdf", "robot.urdf.xacro"]
     )
     rviz_config = PathJoinSubstitution(
-        [FindPackageShare("navcraft_description"), "rviz", "display.rviz"]
+        [FindPackageShare("navcraft_platform"), "rviz", "display.rviz"]
     )
     default_geometry_file = PathJoinSubstitution(
-        [FindPackageShare("navcraft_description"), "config", "robot_geometry.yaml"]
+        [FindPackageShare("navcraft_platform"), "config", "robot_geometry.yaml"]
     )
 
-    navcraft_description = {
+    navcraft_platform = {
         "robot_description": Command(
-            ["xacro ", navcraft_description_file, " geometry_file:=", geometry_file]
+            ["xacro ", navcraft_platform_file, " geometry_file:=", geometry_file]
         )
     }
 
@@ -32,7 +32,7 @@ def generate_launch_description():
             Node(
                 package="robot_state_publisher",
                 executable="robot_state_publisher",
-                parameters=[navcraft_description],
+                parameters=[navcraft_platform],
                 output="screen",
             ),
             Node(

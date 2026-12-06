@@ -22,7 +22,7 @@ def main():
     output.mkdir(parents=True, exist_ok=True)
     with (output / 'mock-launch.log').open('w') as log:
         process = subprocess.Popen(
-            ['ros2', 'launch', 'navcraft_hardware', 'hardware.launch.py', 'backend:=mock'],
+            ['ros2', 'launch', 'navcraft_platform', 'hardware.launch.py', 'backend:=mock'],
             stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
         rclpy.init()
         node = rclpy.create_node('mock_chassis_acceptance')
