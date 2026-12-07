@@ -6,7 +6,12 @@
 
 ## 1. 系统总览
 
-![系统总览](images/architecture-overview.svg)
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="images/architecture-overview-dark.svg">
+    <img src="images/architecture-overview.svg" width="760" alt="NavCraft 运行架构">
+  </picture>
+</p>
 
 入口调用链是 [demo.sh](../scripts/demo.sh) → [launch_demo.py](../scripts/launch_demo.py) → [navcraft.launch.py](../src/navcraft_bringup/launch/navcraft.launch.py)。启动器管理 ROS 域锁、Gazebo 分区和自身子进程回收；launch 根据 mode 选一条控制链。
 
